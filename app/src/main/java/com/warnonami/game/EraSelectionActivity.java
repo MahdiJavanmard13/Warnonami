@@ -15,6 +15,7 @@ public class EraSelectionActivity extends Activity {
     private final String[] eras = {"جنگ جهانی اول", "جنگ جهانی دوم", "جهانی سوم (دوران معاصر)"};
     private final String[] years = {"۱۹۱۴  •  عصر امپراتوری‌ها", "۱۹۳۹  •  جهان در آستانهٔ جنگ", "۲۰۲۶  •  دوران معاصر"};
     private final int navy = 0xFF07111F, gold = 0xFFE7BD70, muted = 0xFF9DB0C6;
+    private final int[] scenarioAccents = {0xFFB96868, 0xFF617FA8, 0xFF4F9870};
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -25,7 +26,7 @@ public class EraSelectionActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(22), dp(28), dp(22), dp(24));
         root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{0xFF050B14, 0xFF10243A, 0xFF1B3048}));
+                new int[]{0xFF050B14, 0xFF10243A, 0xFF203449}));
 
         TextView eyebrow = label("CHOOSE YOUR TIMELINE", 10, gold);
         eyebrow.setLetterSpacing(0.16f);
@@ -53,11 +54,11 @@ public class EraSelectionActivity extends Activity {
             GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
                     new int[]{0xFF1A3048, 0xFF102238});
             bg.setCornerRadius(dp(18));
-            bg.setStroke(dp(1), 0xFF49617A);
+            bg.setStroke(dp(1), scenarioAccents[i]);
             card.setBackground(bg);
             card.setElevation(dp(3));
 
-            TextView index = label("SCENARIO  " + symbols[i], 10, gold);
+            TextView index = label("SCENARIO  " + symbols[i], 10, scenarioAccents[i]);
             index.setGravity(Gravity.START);
             card.addView(index);
 
