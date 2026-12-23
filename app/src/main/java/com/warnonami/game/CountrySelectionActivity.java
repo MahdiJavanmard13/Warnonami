@@ -208,10 +208,11 @@ public class CountrySelectionActivity extends Activity {
         if (name.contains("مونته‌نگرو")) return "ME";
         if (name.contains("امپراتوری روسیه")) return "RU_IMPERIAL";
         if (name.contains("اتحادیه آفریقای جنوبی")) return "ZA";
-        int[] cps = emoji.codePoints().toArray();
-        if (cps.length >= 2 && cps[0] >= 0x1F1E6 && cps[0] <= 0x1F1FF
-                && cps[1] >= 0x1F1E6 && cps[1] <= 0x1F1FF) {
-            return "" + (char)('A' + cps[0] - 0x1F1E6) + (char)('A' + cps[1] - 0x1F1E6);
+        int first = emoji.codePointAt(0);
+        int secondIndex = Character.charCount(first);
+        int second = secondIndex < emoji.length() ? emoji.codePointAt(secondIndex) : -1;
+        if (first >= 0x1F1E6 && first <= 0x1F1FF && second >= 0x1F1E6 && second <= 0x1F1FF) {
+            return "" + (char)('A' + first - 0x1F1E6) + (char)('A' + second - 0x1F1E6);
         }
         return "UN";
     }
