@@ -48,8 +48,7 @@ public class MainActivity extends Activity {
         emblem.setPadding(0, 30, 0, 22);
         root.addView(emblem);
 
-        TextView description = label("یک کشور انتخاب کنید، اقتصاد بسازید،
-دیپلماسی کنید و سرنوشت جهان را تغییر دهید.", 15, 0xFFD4DCE7);
+        TextView description = label("یک کشور انتخاب کنید، اقتصاد بسازید،\nدیپلماسی کنید و سرنوشت جهان را تغییر دهید.", 15, 0xFFD4DCE7);
         description.setPadding(8, 0, 8, 34);
         root.addView(description);
 
