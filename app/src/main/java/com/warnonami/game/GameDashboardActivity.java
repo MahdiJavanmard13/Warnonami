@@ -35,6 +35,8 @@ public class GameDashboardActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        getWindow().setStatusBarColor(navy);
+        getWindow().setNavigationBarColor(navy);
         boolean loadSaved = getIntent().getBooleanExtra("load_saved_game", false);
         if (loadSaved && GameSaveManager.hasSave(this)) {
             selectedEra = GameSaveManager.getEra(this);
@@ -63,21 +65,23 @@ public class GameDashboardActivity extends Activity {
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(18, 20, 18, 22);
+        root.setPadding(dp(16), dp(18), dp(16), dp(24));
         scroll.addView(root);
 
-        TextView brand = label("WARNONAMI  /  GRAND STRATEGY", 12, gold);
+        TextView brand = label("✦  WARNONAMI  •  GRAND STRATEGY", 11, gold);
         brand.setLetterSpacing(0.08f);
         root.addView(brand);
 
         TextView heading = label("فرماندهی کشور", 27, Color.WHITE);
         heading.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        heading.setPadding(0, 8, 0, 2);
+        heading.setPadding(0, dp(12), 0, dp(4));
         root.addView(heading);
         root.addView(label(selectedEra, 14, muted));
 
         LinearLayout nationCard = card();
-        nationCard.setPadding(18, 16, 18, 16);
+        nationCard.setPadding(dp(18), dp(18), dp(18), dp(18));
+        nationCard.setBackground(roundRect(0xFF203650, 22));
+        nationCard.setElevation(dp(4));
         nationCard.addView(label("کشور تحت فرمان شما", 13, muted));
         TextView country = label("◈  " + selectedCountry, 22, Color.WHITE);
         country.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
@@ -183,7 +187,7 @@ public class GameDashboardActivity extends Activity {
     private TextView sectionTitle(String value) {
         TextView title = label(value, 19, Color.WHITE);
         title.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-        title.setPadding(0, 12, 0, 2);
+        title.setPadding(0, dp(16), 0, dp(4));
         return title;
     }
 
@@ -209,7 +213,8 @@ public class GameDashboardActivity extends Activity {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER);
-        box.setBackground(roundRect(panel, 22));
+        box.setBackground(roundRect(panel, 20));
+        box.setElevation(dp(2));
         box.setPadding(12, 14, 12, 14);
         return box;
     }
@@ -230,6 +235,7 @@ public class GameDashboardActivity extends Activity {
         button.setTextColor(fg);
         button.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         button.setBackground(roundRect(bg, 18));
+        button.setElevation(dp(2));
         LinearLayout.LayoutParams params = fullWidth();
         params.topMargin = 8;
         button.setLayoutParams(params);
