@@ -151,6 +151,7 @@ public class EraSelectionActivity extends Activity {
     }
 
     private int dp(int value) { return (int)(value * getResources().getDisplayMetrics().density + 0.5f); }
+    private float dp(float value) { return value * getResources().getDisplayMetrics().density; }
     private TextView label(String value, int size, int color) {
         TextView t = new TextView(this);
         t.setText(value); t.setTextSize(size); t.setTextColor(color); t.setGravity(Gravity.CENTER);
