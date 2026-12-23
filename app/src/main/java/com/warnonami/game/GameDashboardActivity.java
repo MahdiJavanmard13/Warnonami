@@ -31,6 +31,10 @@ public class GameDashboardActivity extends Activity {
     private final int panel = 0xFF17283E;
     private final int muted = 0xFF9FB2C9;
     private final int gold = 0xFFE0B66A;
+    private final int teal = 0xFF2D8990;
+    private final int green = 0xFF4F9870;
+    private final int red = 0xFFB96868;
+    private final int steel = 0xFF617FA8;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -80,7 +84,7 @@ public class GameDashboardActivity extends Activity {
 
         LinearLayout nationCard = card();
         nationCard.setPadding(dp(18), dp(18), dp(18), dp(18));
-        nationCard.setBackground(roundRect(0xFF203650, 22));
+        nationCard.setBackground(gradient(0xFF203B53, 0xFF1C3447, 22, teal));
         nationCard.setElevation(dp(4));
         nationCard.addView(label("کشور تحت فرمان شما", 13, muted));
         TextView country = label("◈  " + selectedCountry, 22, Color.WHITE);
@@ -109,7 +113,7 @@ public class GameDashboardActivity extends Activity {
         LinearLayout populationCard = statCard("جمعیت (هزار نفر)", population + "K", Color.WHITE);
         populationValue = (TextView) populationCard.getChildAt(1);
         addStat(secondStats, populationCard, false);
-        LinearLayout stabilityCard = statCard("ثبات کشور", stability + "%", 0xFF8FD0B5);
+        LinearLayout stabilityCard = statCard("ثبات کشور", stability + "%", green);
         stabilityValue = (TextView) stabilityCard.getChildAt(1);
         addStat(secondStats, stabilityCard, true);
         root.addView(secondStats);
@@ -118,12 +122,12 @@ public class GameDashboardActivity extends Activity {
         LinearLayout industryCard = statCard("صنعت", String.valueOf(industry), Color.WHITE);
         industryValue = (TextView) industryCard.getChildAt(1);
         addStat(thirdStats, industryCard, false);
-        LinearLayout incomeCard = statCard("درآمد / نوبت", money(income), 0xFF8FD0B5);
+        LinearLayout incomeCard = statCard("درآمد / نوبت", money(income), green);
         incomeValue = (TextView) incomeCard.getChildAt(1);
         addStat(thirdStats, incomeCard, true);
         root.addView(thirdStats);
 
-        LinearLayout expenseCard = statCard("هزینهٔ جاری / نوبت", money(expenses), 0xFFE6A09A);
+        LinearLayout expenseCard = statCard("هزینهٔ جاری / نوبت", money(expenses), red);
         expensesValue = (TextView) expenseCard.getChildAt(1);
         LinearLayout.LayoutParams expenseParams = fullWidth();
         expenseParams.bottomMargin = 12;
@@ -132,6 +136,7 @@ public class GameDashboardActivity extends Activity {
         root.addView(sectionTitle("نقشهٔ جهان"));
         LinearLayout mapFrame = card();
         mapFrame.setPadding(5, 5, 5, 5);
+        mapFrame.setBackground(roundRect(0xFF142638, 20, teal));
         PoliticalWorldMapView map = new PoliticalWorldMapView(this,
                 (name, code) -> showMapCountry(name, code));
         mapFrame.addView(map, new LinearLayout.LayoutParams(
@@ -145,16 +150,16 @@ public class GameDashboardActivity extends Activity {
         root.addView(mapFrame, mapParams);
 
         root.addView(sectionTitle("سیاست‌های داخلی"));
-        root.addView(actionButton("سرمایه‌گذاری صنعتی  •  ۲۵۰ دلار", v -> investInIndustry(), panel, Color.WHITE));
-        root.addView(actionButton("توسعهٔ خدمات عمومی  •  ۱۵۰ دلار", v -> improveServices(), panel, Color.WHITE));
-        root.addView(actionButton("افزایش مالیات  •  درآمد بیشتر، فشار اجتماعی", v -> raiseTaxes(), panel, Color.WHITE));
+        root.addView(actionButton("سرمایه‌گذاری صنعتی  •  ۲۵۰ دلار", v -> investInIndustry(), 0xFF254B45, 0xFFD8F3E4));
+        root.addView(actionButton("توسعهٔ خدمات عمومی  •  ۱۵۰ دلار", v -> improveServices(), 0xFF24465B, 0xFFD9F0FA));
+        root.addView(actionButton("افزایش مالیات  •  درآمد بیشتر، فشار اجتماعی", v -> raiseTaxes(), 0xFF574044, 0xFFFFE3DE));
 
         root.addView(sectionTitle("مدیریت کارزار"));
         root.addView(actionButton("گزارش کشور", v -> showCountryReport(), panel, Color.WHITE));
         root.addView(actionButton("ذخیرهٔ بازی", v -> {
             persistGame();
             Toast.makeText(this, "کارزار با موفقیت ذخیره شد.", Toast.LENGTH_SHORT).show();
-        }, 0xFF244C45, Color.WHITE));
+        }, 0xFF2B6655, 0xFFE2FFF2));
         root.addView(actionButton("پایان نوبت", v -> endTurn(), gold, navy));
         root.addView(actionButton("بازگشت به منوی اصلی", v -> finish(), panel, Color.WHITE));
 
@@ -220,10 +225,21 @@ public class GameDashboardActivity extends Activity {
     }
 
     private GradientDrawable roundRect(int color, int radiusDp) {
+        return roundRect(color, radiusDp, 0xFF30445E);
+    }
+
+    private GradientDrawable roundRect(int color, int radiusDp, int strokeColor) {
         GradientDrawable shape = new GradientDrawable();
         shape.setColor(color);
         shape.setCornerRadius(dp(radiusDp));
-        shape.setStroke(dp(1), 0xFF30445E);
+        shape.setStroke(dp(1), strokeColor);
+        return shape;
+    }
+
+    private GradientDrawable gradient(int start, int end, int radiusDp, int strokeColor) {
+        GradientDrawable shape = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{start, end});
+        shape.setCornerRadius(dp(radiusDp));
+        shape.setStroke(dp(1), strokeColor);
         return shape;
     }
 
