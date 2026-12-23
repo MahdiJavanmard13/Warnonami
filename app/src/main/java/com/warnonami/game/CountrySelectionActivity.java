@@ -254,6 +254,10 @@ public class CountrySelectionActivity extends Activity {
         private void outlinedStar(Canvas c,float x,float y,float radius,int color,int edge) {
             star(c,x,y,radius,edge);star(c,x,y,radius*.78f,color);
         }
+        private void line(Canvas c,float x1,float y1,float x2,float y2,int color,float width) {
+            p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(width);p.setStrokeCap(Paint.Cap.SQUARE);p.setColor(color);
+            c.drawLine(x1,y1,x2,y2,p);p.setStyle(Paint.Style.FILL);
+        }
         @Override protected void onDraw(Canvas canvas) {
             super.onDraw(canvas); float w=getWidth(),hh=getHeight(); int W=Color.WHITE, R=0xFFD52B1E, B=0xFF003399, G=0xFF009246, Y=0xFFFFD700;
             canvas.save(); Path clip=new Path(); r.set(0,0,w,hh);clip.addRoundRect(r,dp(3),dp(3),Path.Direction.CW);canvas.clipPath(clip);
@@ -352,7 +356,6 @@ public class CountrySelectionActivity extends Activity {
                 case "AL": rect(canvas,0,0,w,hh,0xFFE41E20);disc(canvas,w*.5f,hh*.5f,hh*.2f,Color.BLACK);break;
                 case "MK": rect(canvas,0,0,w,hh,0xFFFFD700);disc(canvas,w*.5f,hh*.5f,hh*.12f,0xFFCE2028);for(int i=0;i<8;i++){double a=i*Math.PI/4;Path ray=new Path();ray.moveTo(w*.5f,hh*.5f);ray.lineTo(w*.5f+(float)Math.cos(a)*w*.55f,hh*.5f+(float)Math.sin(a)*hh*.75f);ray.lineTo(w*.5f+(float)Math.cos(a+.12)*w*.55f,hh*.5f+(float)Math.sin(a+.12)*hh*.75f);ray.close();p.setColor(0xFFCE2028);canvas.drawPath(ray,p);}break;
                 case "CZ": h(canvas,W,0xFFD7141A,W);Path cz=new Path();cz.moveTo(0,0);cz.lineTo(w*.5f,hh*.5f);cz.lineTo(0,hh);cz.close();p.setColor(0xFF11457E);canvas.drawPath(cz,p);break;
-                case "TR": rect(canvas,0,0,w,hh,0xFFE30A17);crescent(canvas,w*.40f,hh*.5f,hh*.25f,W,0xFFE30A17);break;
                 case "TH": h(canvas,0xFFDA251D,W,0xFF241D4F);rect(canvas,0,hh*.33f,w,hh*.67f,0xFF241D4F);break;
                 case "VN": rect(canvas,0,0,w,hh,0xFFDA251D);star(canvas,w*.5f,hh*.5f,hh*.30f,0xFFFFD700);break;
                 case "KH": h(canvas,0xFF032EA1,0xFFE00025,0xFF032EA1);rect(canvas,w*.38f,hh*.35f,w*.62f,hh*.68f,W);break;
@@ -409,8 +412,6 @@ public class CountrySelectionActivity extends Activity {
                 case "HN": h(canvas,0xFF0073CF,W,0xFF0073CF);for(int i=0;i<5;i++)disc(canvas,w*(.38f+(i%3)*.12f),hh*(.32f+(i/3)*.35f),hh*.035f,0xFF0073CF);break;
                 case "SV": h(canvas,0xFF0047AB,W,0xFF0047AB);break;
                 case "NI": h(canvas,0xFF0067C6,W,0xFF0067C6);break;
-                case "PA": h(canvas,W,0xFFD21034,W);break;
-                case "DO": h(canvas,0xFF002D62,W,0xFFCE1126);break;
                 case "JM": rect(canvas,0,0,w,hh,0xFF009B3A);Path jm1=new Path();jm1.moveTo(0,0);jm1.lineTo(w*.5f,hh*.5f);jm1.lineTo(0,hh);jm1.close();p.setColor(0xFFFFD100);canvas.drawPath(jm1,p);Path jm2=new Path();jm2.moveTo(w,0);jm2.lineTo(w*.5f,hh*.5f);jm2.lineTo(w,hh);jm2.close();p.setColor(0xFFFFD100);canvas.drawPath(jm2,p);Path jm3=new Path();jm3.moveTo(0,0);jm3.lineTo(w*.5f,hh*.5f);jm3.lineTo(w,0);jm3.lineTo(w,hh);jm3.lineTo(w*.5f,hh*.5f);jm3.lineTo(0,hh);jm3.close();p.setColor(Color.BLACK);canvas.drawPath(jm3,p);break;
                 case "TT": rect(canvas,0,0,w,hh,W);Path tt=new Path();tt.moveTo(w*.25f,0);tt.lineTo(w*.43f,0);tt.lineTo(w*.75f,hh);tt.lineTo(w*.57f,hh);tt.close();p.setColor(0xFFCE1126);canvas.drawPath(tt,p);break;
                 case "FJ": rect(canvas,0,0,w,hh,0xFF68BFE5);rect(canvas,0,0,w*.42f,hh*.52f,0xFF012169);break;
@@ -437,7 +438,6 @@ public class CountrySelectionActivity extends Activity {
                 case "AM": h(canvas,0xFFD90012,0xFF0033A0,0xFFF2A800);break;
                 case "GE": rect(canvas,0,0,w,hh,W);rect(canvas,w*.45f,0,w*.55f,hh,0xFFFF0000);rect(canvas,0,hh*.42f,w,hh*.58f,0xFFFF0000);for(int x=0;x<2;x++)for(int y=0;y<2;y++){float cx=x==0?w*.25f:w*.75f,cy=y==0?hh*.25f:hh*.75f;rect(canvas,cx-dp(1),cy-dp(4),cx+dp(1),cy+dp(4),0xFFFF0000);rect(canvas,cx-dp(4),cy-dp(1),cx+dp(4),cy+dp(1),0xFFFF0000);}break;
                 case "AZ": h(canvas,0xFF00B5E2,0xFFEF3340,0xFF509E2F);disc(canvas,w*.5f,hh*.5f,hh*.10f,W);break;
-                case "AM": h(canvas,0xFFD90012,0xFF0033A0,0xFFF2A800);break;
                 case "AD": v(canvas,0xFF10069F,0xFFFEDD00,0xFFD50032);break;
                 case "MC": h(canvas,0xFFCE1126,W,0xFFCE1126);break;
                 case "SM": h(canvas,W,0xFF5EB6E4,W);break;
@@ -460,33 +460,15 @@ public class CountrySelectionActivity extends Activity {
                 case "SZ": h(canvas,0xFF3E5EB9,0xFFFFD900,0xFF3E5EB9);rect(canvas,0,hh*.35f,w,hh*.65f,0xFFB10C0C);break;
                 case "LS": h(canvas,0xFF00209F,W,0xFF009543);break;
                 case "MW": h(canvas,0xFFCE1126,0xFF000000,0xFF339E35);disc(canvas,w*.5f,hh*.33f,hh*.12f,0xFFCE1126);break;
-                case "MV": rect(canvas,0,0,w,hh,0xFFC8102E);rect(canvas,w*.20f,hh*.18f,w*.80f,hh*.82f,0xFF007E3A);crescent(canvas,w*.5f,hh*.5f,hh*.18f,W,0xFF007E3A);break;
                 case "MR": rect(canvas,0,0,w,hh,0xFF006233);rect(canvas,0,hh*.22f,w,hh*.78f,0xFF006233);h(canvas,0xFF006233,0xFF006233,0xFF006233);rect(canvas,0,hh*.20f,w,hh*.27f,0xFFFFD700);rect(canvas,0,hh*.73f,w,hh*.80f,0xFFFFD700);crescent(canvas,w*.5f,hh*.5f,hh*.13f,0xFFFFD700,0xFF006233);break;
-                case "ML": h(canvas,0xFF14B53A,0xFFFCD116,0xFFCE1126);break;
-                case "MU": h(canvas,0xFFEA2839,0xFF1A206D,0xFFFFD500);rect(canvas,0,hh*.75f,w,hh,0xFF00A551);break;
-                case "NA": h(canvas,0xFF003580,0xFFFFCE00,0xFF009543);break;
-                case "NR": rect(canvas,0,0,w,hh,0xFF002B7F);rect(canvas,0,0,w,hh*.25f,0xFFFFD100);break;
-                case "PG": rect(canvas,0,0,w,hh,0xFFCE1126);Path pga=new Path();pga.moveTo(0,0);pga.lineTo(w*.5f,hh*.5f);pga.lineTo(0,hh);pga.close();p.setColor(Color.BLACK);canvas.drawPath(pga,p);star(canvas,w*.18f,hh*.5f,hh*.12f,W);break;
-                case "QA": rect(canvas,0,0,w,hh,0xFF8A1538);rect(canvas,0,0,w*.34f,hh,W);break;
-                case "SB": rect(canvas,0,0,w,hh,0xFF0051BA);rect(canvas,0,0,w*.5f,hh*.5f,0xFF012169);star(canvas,w*.72f,hh*.35f,hh*.10f,W);break;
                 case "TL": h(canvas,0xFFDC241F,W,0xFFDC241F);Path tl=new Path();tl.moveTo(0,0);tl.lineTo(w*.55f,hh*.5f);tl.lineTo(0,hh);tl.close();p.setColor(0xFFFFC726);canvas.drawPath(tl,p);break;
                 case "TG": h(canvas,0xFF006A4E,W,0xFF006A4E);rect(canvas,0,0,w*.4f,hh*.5f,0xFFFFD100);break;
                 case "TV": rect(canvas,0,0,w,hh,0xFF5B97B1);rect(canvas,0,0,w*.45f,hh*.45f,W);star(canvas,w*.65f,hh*.5f,hh*.10f,W);break;
-                case "VU": h(canvas,0xFFD21034,0xFF009543,0xFF009543);rect(canvas,0,hh*.4f,w,hh*.6f,Color.BLACK);break;
                 case "YE": h(canvas,0xFFCE1126,W,Color.BLACK);break;
                 case "SD": h(canvas,0xFFD21034,W,Color.BLACK);Path sd=new Path();sd.moveTo(0,0);sd.lineTo(w*.38f,hh*.5f);sd.lineTo(0,hh);sd.close();p.setColor(0xFF007229);canvas.drawPath(sd,p);break;
                 case "SS": h(canvas,Color.BLACK,0xFFCE1126,0xFF007A3D);rect(canvas,0,hh*.30f,w,hh*.70f,W);Path ss=new Path();ss.moveTo(0,0);ss.lineTo(w*.35f,hh*.5f);ss.lineTo(0,hh);ss.close();p.setColor(0xFF007A3D);canvas.drawPath(ss,p);star(canvas,w*.12f,hh*.5f,hh*.10f,0xFFFFD100);break;
                 case "SO": h(canvas,0xFF4189DD,0xFF4189DD,0xFF4189DD);star(canvas,w*.5f,hh*.5f,hh*.20f,W);break;
                 case "LK": h(canvas,0xFFFFBE29,0xFFFFBE29,0xFFFFBE29);rect(canvas,0,0,w*.25f,hh,0xFF00534E);rect(canvas,w*.25f,0,w*.5f,hh,0xFFFFA426);rect(canvas,w*.5f,0,w,hh,0xFF8D153A);break;
-                case "TH": h(canvas,0xFFED1C24,W,0xFF241D4F);rect(canvas,0,hh*.33f,w,hh*.67f,0xFF241D4F);break;
-                case "TL": h(canvas,0xFFDC241F,W,0xFFDC241F);break;
-                case "TO": rect(canvas,0,0,w,hh,0xFFC10000);rect(canvas,0,0,w*.5f,hh*.5f,W);rect(canvas,w*.20f,hh*.18f,w*.30f,hh*.32f,0xFFC10000);rect(canvas,w*.15f,hh*.23f,w*.35f,hh*.27f,0xFFC10000);break;
-                case "TT": rect(canvas,0,0,w,hh,W);line(canvas,w*.25f,0,w*.75f,hh,0xFFCE1126,dp(6));break;
-                case "VN": rect(canvas,0,0,w,hh,0xFFDA251D);star(canvas,w*.5f,hh*.5f,hh*.30f,0xFFFFD700);break;
-                case "UZ": h(canvas,0xFF0099B5,W,0xFF1EB53A);break;
-                case "UY": h(canvas,W,0xFF0038A8,W);disc(canvas,w*.17f,hh*.25f,hh*.11f,0xFFFCD116);break;
-                case "ZM": h(canvas,0xFF198A00,0xFFDE2010,0xFF000000);break;
-                case "ZW": h(canvas,W,0xFFFFD200,0xFF006400);break;
                 default: rect(canvas,0,0,w,hh,0xFF25364A);break;
             }
             canvas.restore();p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(1));p.setColor(0x667F91A5);canvas.drawRoundRect(r,dp(3),dp(3),p);p.setStyle(Paint.Style.FILL);
