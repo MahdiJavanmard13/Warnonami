@@ -19,8 +19,14 @@ public class GameDashboardActivity extends Activity {
     private String selectedCountry;
     private int turn = 1;
     private int treasury = 1000;
-    private TextView turnValue;
-    private TextView treasuryValue;
+    private int population = 5000;
+    private int stability = 70;
+    private int industry = 20;
+    private int income = 180;
+    private int expenses = 120;
+
+    private TextView turnValue, treasuryValue, populationValue, stabilityValue;
+    private TextView industryValue, incomeValue, expensesValue;
     private final int navy = 0xFF0A1424;
     private final int panel = 0xFF17283E;
     private final int muted = 0xFF9FB2C9;
@@ -35,6 +41,11 @@ public class GameDashboardActivity extends Activity {
             selectedCountry = GameSaveManager.getCountry(this);
             turn = GameSaveManager.getTurn(this);
             treasury = GameSaveManager.getTreasury(this);
+            population = GameSaveManager.getPopulation(this);
+            stability = GameSaveManager.getStability(this);
+            industry = GameSaveManager.getIndustry(this);
+            income = GameSaveManager.getIncome(this);
+            expenses = GameSaveManager.getExpenses(this);
         } else {
             selectedEra = getIntent().getStringExtra("selected_era");
             selectedCountry = getIntent().getStringExtra("selected_country");
@@ -76,33 +87,49 @@ public class GameDashboardActivity extends Activity {
         nationParams.topMargin = 18;
         root.addView(nationCard, nationParams);
 
-        LinearLayout stats = new LinearLayout(this);
-        stats.setOrientation(LinearLayout.HORIZONTAL);
-        stats.setPadding(0, 12, 0, 12);
+        LinearLayout firstStats = statsRow();
         LinearLayout turnCard = card();
         turnValue = label(toPersianDigits(String.valueOf(turn)), 25, Color.WHITE);
         turnCard.addView(label("نوبت جاری", 13, muted));
         turnCard.addView(turnValue);
-        stats.addView(turnCard, new LinearLayout.LayoutParams(0,
-                LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        addStat(firstStats, turnCard, false);
 
         LinearLayout moneyCard = card();
-        treasuryValue = label(toPersianDigits(String.valueOf(treasury)) + " $", 23, gold);
+        treasuryValue = label(money(treasury), 23, gold);
         moneyCard.addView(label("خزانهٔ ملی", 13, muted));
         moneyCard.addView(treasuryValue);
-        LinearLayout.LayoutParams moneyParams = new LinearLayout.LayoutParams(0,
-                LinearLayout.LayoutParams.WRAP_CONTENT, 1);
-        moneyParams.leftMargin = 10;
-        stats.addView(moneyCard, moneyParams);
-        root.addView(stats);
+        addStat(firstStats, moneyCard, true);
+        root.addView(firstStats);
 
-        TextView mapHeading = label("نقشهٔ جهان", 20, Color.WHITE);
-        mapHeading.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-        root.addView(mapHeading);
+        LinearLayout secondStats = statsRow();
+        LinearLayout populationCard = statCard("جمعیت (هزار نفر)", population + "K", Color.WHITE);
+        populationValue = (TextView) populationCard.getChildAt(1);
+        addStat(secondStats, populationCard, false);
+        LinearLayout stabilityCard = statCard("ثبات کشور", stability + "%", 0xFF8FD0B5);
+        stabilityValue = (TextView) stabilityCard.getChildAt(1);
+        addStat(secondStats, stabilityCard, true);
+        root.addView(secondStats);
 
+        LinearLayout thirdStats = statsRow();
+        LinearLayout industryCard = statCard("صنعت", String.valueOf(industry), Color.WHITE);
+        industryValue = (TextView) industryCard.getChildAt(1);
+        addStat(thirdStats, industryCard, false);
+        LinearLayout incomeCard = statCard("درآمد / نوبت", money(income), 0xFF8FD0B5);
+        incomeValue = (TextView) incomeCard.getChildAt(1);
+        addStat(thirdStats, incomeCard, true);
+        root.addView(thirdStats);
+
+        LinearLayout expenseCard = statCard("هزینهٔ جاری / نوبت", money(expenses), 0xFFE6A09A);
+        expensesValue = (TextView) expenseCard.getChildAt(1);
+        LinearLayout.LayoutParams expenseParams = fullWidth();
+        expenseParams.bottomMargin = 12;
+        root.addView(expenseCard, expenseParams);
+
+        root.addView(sectionTitle("نقشهٔ جهان"));
         LinearLayout mapFrame = card();
         mapFrame.setPadding(5, 5, 5, 5);
-        PoliticalWorldMapView map = new PoliticalWorldMapView(this, (name, code) -> showMapCountry(name, code));
+        PoliticalWorldMapView map = new PoliticalWorldMapView(this,
+                (name, code) -> showMapCountry(name, code));
         mapFrame.addView(map, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, dp(210)));
         TextView mapNote = label("نقشهٔ سیاسی آفلاین • لمس کشور برای اطلاعات • کشیدن برای جابه‌جایی • دو انگشت برای بزرگ‌نمایی", 12, muted);
@@ -113,6 +140,12 @@ public class GameDashboardActivity extends Activity {
         mapParams.bottomMargin = 14;
         root.addView(mapFrame, mapParams);
 
+        root.addView(sectionTitle("سیاست‌های داخلی"));
+        root.addView(actionButton("سرمایه‌گذاری صنعتی  •  ۲۵۰ دلار", v -> investInIndustry(), panel, Color.WHITE));
+        root.addView(actionButton("توسعهٔ خدمات عمومی  •  ۱۵۰ دلار", v -> improveServices(), panel, Color.WHITE));
+        root.addView(actionButton("افزایش مالیات  •  درآمد بیشتر، فشار اجتماعی", v -> raiseTaxes(), panel, Color.WHITE));
+
+        root.addView(sectionTitle("مدیریت کارزار"));
         root.addView(actionButton("گزارش کشور", v -> showCountryReport(), panel, Color.WHITE));
         root.addView(actionButton("ذخیرهٔ بازی", v -> {
             persistGame();
@@ -122,6 +155,36 @@ public class GameDashboardActivity extends Activity {
         root.addView(actionButton("بازگشت به منوی اصلی", v -> finish(), panel, Color.WHITE));
 
         setContentView(scroll);
+    }
+
+    private LinearLayout statsRow() {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setPadding(0, 7, 0, 7);
+        return row;
+    }
+
+    private void addStat(LinearLayout row, LinearLayout item, boolean right) {
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1);
+        if (right) params.leftMargin = 9;
+        row.addView(item, params);
+    }
+
+    private LinearLayout statCard(String title, String value, int valueColor) {
+        LinearLayout box = card();
+        box.addView(label(title, 12, muted));
+        TextView number = label(value, 21, valueColor);
+        number.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        box.addView(number);
+        return box;
+    }
+
+    private TextView sectionTitle(String value) {
+        TextView title = label(value, 19, Color.WHITE);
+        title.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        title.setPadding(0, 12, 0, 2);
+        return title;
     }
 
     private int dp(int value) {
@@ -163,7 +226,7 @@ public class GameDashboardActivity extends Activity {
         Button button = new Button(this);
         button.setText(title);
         button.setAllCaps(false);
-        button.setTextSize(15);
+        button.setTextSize(14);
         button.setTextColor(fg);
         button.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         button.setBackground(roundRect(bg, 18));
@@ -174,8 +237,63 @@ public class GameDashboardActivity extends Activity {
         return button;
     }
 
+    private String money(int amount) {
+        return toPersianDigits(String.valueOf(amount)) + " $";
+    }
+
+    private String toPersianDigits(String value) {
+        return value.replace('0','۰').replace('1','۱').replace('2','۲')
+                .replace('3','۳').replace('4','۴').replace('5','۵')
+                .replace('6','۶').replace('7','۷').replace('8','۸').replace('9','۹');
+    }
+
+    private void refreshStats() {
+        turnValue.setText(toPersianDigits(String.valueOf(turn)));
+        treasuryValue.setText(money(treasury));
+        populationValue.setText(population + "K");
+        stabilityValue.setText(stability + "%");
+        industryValue.setText(String.valueOf(industry));
+        incomeValue.setText(money(income));
+        expensesValue.setText(money(expenses));
+        persistGame();
+    }
+
+    private void investInIndustry() {
+        if (treasury < 250) { insufficientFunds(); return; }
+        treasury -= 250;
+        industry += 5;
+        income += 30;
+        refreshStats();
+        Toast.makeText(this, "ظرفیت صنعتی و درآمد کشور افزایش یافت.", Toast.LENGTH_SHORT).show();
+    }
+
+    private void improveServices() {
+        if (treasury < 150) { insufficientFunds(); return; }
+        if (stability >= 100) {
+            Toast.makeText(this, "ثبات کشور در بالاترین سطح است.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        treasury -= 150;
+        stability = Math.min(100, stability + 8);
+        expenses += 10;
+        refreshStats();
+        Toast.makeText(this, "خدمات عمومی توسعه یافت؛ هزینهٔ جاری کمی افزایش پیدا کرد.", Toast.LENGTH_SHORT).show();
+    }
+
+    private void raiseTaxes() {
+        income += 50;
+        stability = Math.max(0, stability - 4);
+        refreshStats();
+        Toast.makeText(this, "درآمد مالیاتی افزایش یافت؛ ثبات اجتماعی کاهش پیدا کرد.", Toast.LENGTH_SHORT).show();
+    }
+
+    private void insufficientFunds() {
+        Toast.makeText(this, "خزانه برای اجرای این سیاست کافی نیست.", Toast.LENGTH_SHORT).show();
+    }
+
     private void persistGame() {
-        GameSaveManager.save(this, selectedEra, selectedCountry, turn, treasury);
+        GameSaveManager.save(this, selectedEra, selectedCountry, turn, treasury,
+                population, stability, industry, income, expenses);
     }
 
     @Override
@@ -185,31 +303,31 @@ public class GameDashboardActivity extends Activity {
     }
 
     private void showCountryReport() {
+        String report = "کشور: " + selectedCountry + "\nدوره: " + selectedEra
+                + "\nنوبت: " + turn + "\nخزانه: " + treasury + " دلار"
+                + "\nجمعیت: " + population + " هزار نفر"
+                + "\nثبات: " + stability + "%\nصنعت: " + industry
+                + "\nدرآمد هر نوبت: " + income + "\nهزینهٔ هر نوبت: " + expenses;
         new AlertDialog.Builder(this).setTitle("گزارش کشور")
-                .setMessage("کشور: " + selectedCountry + "\nدوره: " + selectedEra
-                        + "\nنوبت: " + turn + "\nخزانه: " + treasury + " دلار")
-                .setPositiveButton("باشه", null).show();
+                .setMessage(report).setPositiveButton("باشه", null).show();
     }
 
     private void endTurn() {
         turn++;
-        treasury += 100;
-        turnValue.setText(toPersianDigits(String.valueOf(turn)));
-        treasuryValue.setText(toPersianDigits(String.valueOf(treasury)) + " $");
-        persistGame();
+        int net = income - expenses;
+        treasury = Math.max(0, treasury + net);
+        population += Math.max(1, stability / 20);
+        if (net < 0) stability = Math.max(0, stability - 2);
+        refreshStats();
         new AlertDialog.Builder(this).setTitle("نوبت جدید")
-                .setMessage("نوبت بعدی آغاز شد و درآمد پایه به خزانه افزوده شد.")
+                .setMessage("نوبت بعدی آغاز شد.\nتراز مالی این نوبت: "
+                        + (net >= 0 ? "+" : "") + net + " دلار.")
                 .setPositiveButton("ادامه", null).show();
     }
 
-    private String toPersianDigits(String value) {
-        return value.replace('0','۰').replace('1','۱').replace('2','۲')
-                .replace('3','۳').replace('4','۴').replace('5','۵')
-                .replace('6','۶').replace('7','۷').replace('8','۸').replace('9','۹');
-    }
-
     private void showMapCountry(String name, String code) {
-        String details = "کشور: " + name + (code == null || code.isEmpty() ? "" : "\nشناسهٔ نقشه: " + code)
+        String details = "کشور: " + name
+                + (code == null || code.isEmpty() ? "" : "\nشناسهٔ نقشه: " + code)
                 + "\n\nاین کشور روی نقشهٔ سیاسی انتخاب شد.";
         new AlertDialog.Builder(this).setTitle("اطلاعات کشور")
                 .setMessage(details).setPositiveButton("باشه", null).show();
