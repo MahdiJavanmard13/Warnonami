@@ -5,7 +5,8 @@ import android.content.SharedPreferences;
 
 /** Offline save slot for a WARNONAMI campaign. */
 public final class GameSaveManager {
-    private static final String PREFS = "warnonami_save_v2";
+    // Keep the original preference file so existing V2 saves remain readable.
+    private static final String PREFS = "warnonami_save_v1";
     private static final String KEY_EXISTS = "save_exists";
     private static final String KEY_ERA = "era";
     private static final String KEY_COUNTRY = "country";
