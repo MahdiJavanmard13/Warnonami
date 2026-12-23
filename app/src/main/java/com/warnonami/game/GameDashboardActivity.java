@@ -5,6 +5,9 @@ import android.app.AlertDialog;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.content.res.ColorStateList;
+import android.graphics.drawable.RippleDrawable;
+import android.widget.ImageView;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
@@ -72,9 +75,20 @@ public class GameDashboardActivity extends Activity {
         root.setPadding(dp(16), dp(18), dp(16), dp(24));
         scroll.addView(root);
 
-        TextView brand = label("✦  WARNONAMI  •  GRAND STRATEGY", 11, gold);
+        LinearLayout brandRow = new LinearLayout(this);
+        brandRow.setGravity(Gravity.CENTER_VERTICAL);
+        brandRow.setOrientation(LinearLayout.HORIZONTAL);
+        ImageView crest = new ImageView(this);
+        crest.setImageResource(R.drawable.warnonami_crest);
+        crest.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        brandRow.addView(crest, new LinearLayout.LayoutParams(dp(58), dp(58)));
+        TextView brand = label("WARNONAMI\\nGRAND STRATEGY", 11, gold);
+        brand.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
         brand.setLetterSpacing(0.08f);
-        root.addView(brand);
+        LinearLayout.LayoutParams brandTextParams = new LinearLayout.LayoutParams(-2, dp(58));
+        brandTextParams.leftMargin = dp(10);
+        brandRow.addView(brand, brandTextParams);
+        root.addView(brandRow);
 
         TextView heading = label("فرماندهی کشور", 27, Color.WHITE);
         heading.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
@@ -150,18 +164,18 @@ public class GameDashboardActivity extends Activity {
         root.addView(mapFrame, mapParams);
 
         root.addView(sectionTitle("سیاست‌های داخلی"));
-        root.addView(actionButton("سرمایه‌گذاری صنعتی  •  ۲۵۰ دلار", v -> investInIndustry(), 0xFF254B45, 0xFFD8F3E4));
-        root.addView(actionButton("توسعهٔ خدمات عمومی  •  ۱۵۰ دلار", v -> improveServices(), 0xFF24465B, 0xFFD9F0FA));
-        root.addView(actionButton("افزایش مالیات  •  درآمد بیشتر، فشار اجتماعی", v -> raiseTaxes(), 0xFF574044, 0xFFFFE3DE));
+        root.addView(actionButton("⚙   سرمایه‌گذاری صنعتی  •  ۲۵۰ دلار", v -> investInIndustry(), 0xFF254B45, 0xFFD8F3E4));
+        root.addView(actionButton("✚   توسعهٔ خدمات عمومی  •  ۱۵۰ دلار", v -> improveServices(), 0xFF24465B, 0xFFD9F0FA));
+        root.addView(actionButton("▤   افزایش مالیات  •  درآمد بیشتر، فشار اجتماعی", v -> raiseTaxes(), 0xFF574044, 0xFFFFE3DE));
 
         root.addView(sectionTitle("مدیریت کارزار"));
-        root.addView(actionButton("گزارش کشور", v -> showCountryReport(), panel, Color.WHITE));
-        root.addView(actionButton("ذخیرهٔ بازی", v -> {
+        root.addView(actionButton("▣   گزارش کشور", v -> showCountryReport(), panel, Color.WHITE));
+        root.addView(actionButton("⬇   ذخیرهٔ بازی", v -> {
             persistGame();
             Toast.makeText(this, "کارزار با موفقیت ذخیره شد.", Toast.LENGTH_SHORT).show();
         }, 0xFF2B6655, 0xFFE2FFF2));
-        root.addView(actionButton("پایان نوبت", v -> endTurn(), gold, navy));
-        root.addView(actionButton("بازگشت به منوی اصلی", v -> finish(), panel, Color.WHITE));
+        root.addView(actionButton("▶   پایان نوبت", v -> endTurn(), gold, navy));
+        root.addView(actionButton("⌂   بازگشت به منوی اصلی", v -> finish(), panel, Color.WHITE));
 
         setContentView(scroll);
     }
@@ -250,13 +264,27 @@ public class GameDashboardActivity extends Activity {
         button.setTextSize(14);
         button.setTextColor(fg);
         button.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        button.setBackground(roundRect(bg, 18));
-        button.setElevation(dp(2));
+        GradientDrawable shape = gradient(bg, blendTowardNavy(bg), 18, fg == navy ? 0xFFFFD995 : 0xFF425B75);
+        GradientDrawable mask = new GradientDrawable();
+        mask.setColor(Color.WHITE);
+        mask.setCornerRadius(dp(18));
+        button.setBackground(new RippleDrawable(ColorStateList.valueOf(0x66FFFFFF), shape, mask));
+        button.setPadding(dp(14), dp(2), dp(14), dp(2));
+        button.setLetterSpacing(0.01f);
+        button.setMinHeight(dp(54));
+        button.setElevation(dp(4));
         LinearLayout.LayoutParams params = fullWidth();
         params.topMargin = 8;
         button.setLayoutParams(params);
         button.setOnClickListener(listener);
         return button;
+    }
+
+    private int blendTowardNavy(int color) {
+        int r = (Color.red(color) * 3 + Color.red(navy)) / 4;
+        int g = (Color.green(color) * 3 + Color.green(navy)) / 4;
+        int b = (Color.blue(color) * 3 + Color.blue(navy)) / 4;
+        return Color.rgb(r, g, b);
     }
 
     private String money(int amount) {
