@@ -104,25 +104,6 @@ public class EraSelectionActivity extends Activity {
             date.setGravity(Gravity.START);
             card.addView(date);
 
-            LinearLayout flags = new LinearLayout(this);
-            flags.setOrientation(LinearLayout.HORIZONTAL);
-            flags.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-            flags.setPadding(0, dp(12), 0, 0);
-            for (int j = 0; j < flagCodes[i].length; j++) {
-                LinearLayout item = new LinearLayout(this);
-                item.setGravity(Gravity.CENTER);
-                item.setOrientation(LinearLayout.VERTICAL);
-                item.setPadding(dp(3), 0, dp(9), 0);
-
-                FlagView flag = new FlagView(flagCodes[i][j]);
-                item.addView(flag, new LinearLayout.LayoutParams(dp(34), dp(22)));
-
-                TextView country = label(flagNames[i][j], 9, 0xFFC5D2DF);
-                country.setPadding(0, dp(4), 0, 0);
-                item.addView(country);
-                flags.addView(item);
-            }
-            card.addView(flags);
 
             LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-1, -2);
             cp.bottomMargin = dp(12);
