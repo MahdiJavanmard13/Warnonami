@@ -469,6 +469,24 @@ public class CountrySelectionActivity extends Activity {
                 case "SS": h(canvas,Color.BLACK,0xFFCE1126,0xFF007A3D);rect(canvas,0,hh*.30f,w,hh*.70f,W);Path ss=new Path();ss.moveTo(0,0);ss.lineTo(w*.35f,hh*.5f);ss.lineTo(0,hh);ss.close();p.setColor(0xFF007A3D);canvas.drawPath(ss,p);star(canvas,w*.12f,hh*.5f,hh*.10f,0xFFFFD100);break;
                 case "SO": h(canvas,0xFF4189DD,0xFF4189DD,0xFF4189DD);star(canvas,w*.5f,hh*.5f,hh*.20f,W);break;
                 case "LK": h(canvas,0xFFFFBE29,0xFFFFBE29,0xFFFFBE29);rect(canvas,0,0,w*.25f,hh,0xFF00534E);rect(canvas,w*.25f,0,w*.5f,hh,0xFFFFA426);rect(canvas,w*.5f,0,w,hh,0xFF8D153A);break;
+                case "BY": h(canvas,W,0xFFCE1720,0xFFCE1720);rect(canvas,0,0,w*.22f,hh,0xFFCE1720);for(int i=0;i<8;i++)rect(canvas,w*.05f,hh*(i*.12f),w*.18f,hh*(i*.12f+.035f),W);break;
+                case "BJ": v(canvas,0xFF008751,0xFFFCD116,0xFFE8112D);break;
+                case "BO": h(canvas,0xFFD52B1E,0xFFF9E300,0xFF007934);break;
+                case "BN": rect(canvas,0,0,w,hh,0xFFF7E017);line(canvas,0,0,w,hh,W,dp(5));line(canvas,0,0,w,hh,Color.BLACK,dp(2));break;
+                case "CY": rect(canvas,0,0,w,hh,W);disc(canvas,w*.5f,hh*.5f,hh*.14f,0xFFD57800);break;
+                case "DM": rect(canvas,0,0,w,hh,0xFF006B3F);rect(canvas,0,hh*.34f,w,hh*.42f,0xFFFFD700);rect(canvas,0,hh*.58f,w,hh*.66f,0xFFFFD700);rect(canvas,w*.40f,0,w*.48f,hh,0xFFFFD700);rect(canvas,w*.52f,0,w*.60f,hh,0xFFFFD700);rect(canvas,w*.44f,0,w*.56f,hh,Color.BLACK);rect(canvas,0,hh*.44f,w,hh*.56f,Color.BLACK);disc(canvas,w*.5f,hh*.5f,hh*.12f,0xFFCE1126);break;
+                case "GM": h(canvas,0xFFCE1126,W,0xFF0C1C8C);rect(canvas,0,hh*.39f,w,hh*.61f,0xFF0C1C8C);rect(canvas,0,hh*.66f,w,hh,0xFF3A7728);break;
+                case "GN": h(canvas,0xFFCE1126,0xFFFCD116,0xFF009460);break;
+                case "GW": h(canvas,0xFFFCD116,0xFF009E49,0xFFFCD116);rect(canvas,0,0,w*.38f,hh,0xFFCE1126);star(canvas,w*.19f,hh*.5f,hh*.13f,Color.BLACK);break;
+                case "GY": rect(canvas,0,0,w,hh,0xFF009E49);Path gy=new Path();gy.moveTo(0,0);gy.lineTo(w*.92f,hh*.5f);gy.lineTo(0,hh);gy.close();p.setColor(0xFFFFD100);canvas.drawPath(gy,p);Path gy2=new Path();gy2.moveTo(0,0);gy2.lineTo(w*.62f,hh*.5f);gy2.lineTo(0,hh);gy2.close();p.setColor(W);canvas.drawPath(gy2,p);Path gy3=new Path();gy3.moveTo(0,0);gy3.lineTo(w*.52f,hh*.5f);gy3.lineTo(0,hh);gy3.close();p.setColor(Color.BLACK);canvas.drawPath(gy3,p);break;
+                case "LY": h(canvas,0xFFE70013,Color.BLACK,0xFF239E46);crescent(canvas,w*.5f,hh*.5f,hh*.13f,W,Color.BLACK);break;
+                case "LI": h(canvas,0xFF002B7F,0xFFCE1126,0xFFCE1126);rect(canvas,w*.72f,hh*.12f,w*.86f,hh*.30f,0xFFFFD700);break;
+                case "MY": for(int i=0;i<14;i++)rect(canvas,0,hh*i/14,w,hh*(i+1)/14,i%2==0?0xFFCC0001:W);rect(canvas,0,0,w*.48f,hh*.54f,0xFF010066);crescent(canvas,w*.20f,hh*.27f,hh*.16f,0xFFFFCC00,0xFF010066);star(canvas,w*.33f,hh*.27f,hh*.12f,0xFFFFCC00);break;
+                case "MT": v(canvas,W,0xFFCF142B,W);line(canvas,w*.22f,hh*.12f,w*.32f,hh*.22f,0xFF777777,dp(1.2f));line(canvas,w*.32f,hh*.12f,w*.22f,hh*.22f,0xFF777777,dp(1.2f));break;
+                case "PS": h(canvas,Color.BLACK,W,0xFF009736);Path ps=new Path();ps.moveTo(0,0);ps.lineTo(w*.42f,hh*.5f);ps.lineTo(0,hh);ps.close();p.setColor(0xFFEE2A35);canvas.drawPath(ps,p);break;
+                case "PE": h(canvas,0xFFD91023,W,0xFFD91023);break;
+                case "SG": h(canvas,0xFFEF3340,W,0xFFEF3340);crescent(canvas,w*.30f,hh*.30f,hh*.14f,W,0xFFEF3340);for(int i=0;i<5;i++){double a=i*Math.PI*2/5;star(canvas,w*.30f+(float)Math.cos(a)*hh*.16f,hh*.30f+(float)Math.sin(a)*hh*.16f,hh*.035f,W);}break;
+                case "SR": h(canvas,0xFF377E3F,W,0xFF377E3F);rect(canvas,0,hh*.30f,w,hh*.70f,0xFFB40A2D);star(canvas,w*.5f,hh*.5f,hh*.16f,0xFFFCD116);break;
                 default: rect(canvas,0,0,w,hh,0xFF25364A);break;
             }
             canvas.restore();p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(1));p.setColor(0x667F91A5);canvas.drawRoundRect(r,dp(3),dp(3),p);p.setStyle(Paint.Style.FILL);
