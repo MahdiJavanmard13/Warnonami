@@ -32,7 +32,7 @@ public class MainActivity extends Activity {
         root.setGravity(Gravity.CENTER_HORIZONTAL);
         root.setPadding(dp(24), dp(28), dp(24), dp(22));
         root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{0xFF050B14, 0xFF10243A, 0xFF1B3048}));
+                new int[]{0xFF050B14, 0xFF10243A, 0xFF203449}));
 
         TextView eyebrow = label("A WORLD IN YOUR HANDS  •  GRAND STRATEGY", 10, gold);
         eyebrow.setLetterSpacing(0.13f);
@@ -69,9 +69,9 @@ public class MainActivity extends Activity {
         LinearLayout features = new LinearLayout(this);
         features.setGravity(Gravity.CENTER);
         features.setOrientation(LinearLayout.HORIZONTAL);
-        features.addView(chip("نقشهٔ سیاسی"));
-        features.addView(chip("اقتصاد"));
-        features.addView(chip("دیپلماسی"));
+        features.addView(chip("نقشهٔ سیاسی", 0xFF244B5A, 0xFF6CB4BD));
+        features.addView(chip("اقتصاد", 0xFF244B42, 0xFF78B99A));
+        features.addView(chip("دیپلماسی", 0xFF3B3D5A, 0xFF9BA7D6));
         LinearLayout.LayoutParams featureP = wrap();
         featureP.bottomMargin = dp(26);
         root.addView(features, featureP);
@@ -91,13 +91,13 @@ public class MainActivity extends Activity {
         setContentView(root);
     }
 
-    private TextView chip(String value) {
+    private TextView chip(String value, int background, int border) {
         TextView t = label(value, 10, 0xFFD5DFEA);
         t.setPadding(dp(9), dp(7), dp(9), dp(7));
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0x332D4965);
+        bg.setColor(background);
         bg.setCornerRadius(dp(30));
-        bg.setStroke(dp(1), 0x665D7893);
+        bg.setStroke(dp(1), border);
         t.setBackground(bg);
         LinearLayout.LayoutParams p = wrap();
         p.setMargins(dp(3), 0, dp(3), 0);
