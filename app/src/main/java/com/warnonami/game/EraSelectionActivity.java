@@ -3,6 +3,8 @@ package com.warnonami.game;
 import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.widget.Button;
@@ -10,66 +12,94 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 public class EraSelectionActivity extends Activity {
+    private final String[] eras = {"جنگ جهانی اول", "جنگ جهانی دوم", "جهانی سوم (دوران معاصر)"};
+    private final String[] years = {"۱۹۱۴  •  عصر امپراتوری‌ها", "۱۹۳۹  •  جهان در آستانهٔ جنگ", "۲۰۲۶  •  دوران معاصر"};
+    private final int navy = 0xFF07111F, gold = 0xFFE7BD70, muted = 0xFF9DB0C6;
+    private final int[] scenarioAccents = {0xFFB96868, 0xFF617FA8, 0xFF4F9870};
 
-    private final String[] eras = {
-            "جنگ جهانی اول",
-            "جنگ جهانی دوم",
-            "جهانی سوم (دوران معاصر)"
-    };
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        getWindow().setStatusBarColor(navy);
+        getWindow().setNavigationBarColor(navy);
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setGravity(Gravity.CENTER);
-        root.setPadding(28, 32, 28, 32);
-        root.setBackgroundColor(Color.rgb(15, 25, 45));
+        root.setPadding(dp(22), dp(28), dp(22), dp(24));
+        root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{0xFF050B14, 0xFF10243A, 0xFF203449}));
 
-        TextView title = new TextView(this);
-        title.setText("دوره تاریخی را انتخاب کنید");
-        title.setTextColor(Color.WHITE);
-        title.setTextSize(25);
-        title.setGravity(Gravity.CENTER);
-        title.setPadding(0, 0, 0, 18);
-        root.addView(title, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-        ));
+        TextView eyebrow = label("CHOOSE YOUR TIMELINE", 10, gold);
+        eyebrow.setLetterSpacing(0.16f);
+        root.addView(eyebrow);
 
-        TextView subtitle = new TextView(this);
-        subtitle.setText("جهان بازی خود را در کدام دوران آغاز می‌کنید؟");
-        subtitle.setTextColor(Color.rgb(143, 169, 214));
-        subtitle.setTextSize(15);
-        subtitle.setGravity(Gravity.CENTER);
-        subtitle.setPadding(0, 0, 0, 30);
+        TextView title = label("دوران تاریخی", 29, Color.WHITE);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setPadding(0, dp(18), 0, dp(4));
+        root.addView(title);
+
+        TextView subtitle = label("سرنوشت جهان از کدام نقطه آغاز شود؟", 14, muted);
         root.addView(subtitle);
 
-        for (String selectedEra : eras) {
-            Button eraButton = new Button(this);
-            eraButton.setText(selectedEra);
-            eraButton.setAllCaps(false);
+        TextView note = label("هر دوره، فضای تاریخی و چالش‌های متفاوتی دارد.", 12, 0xFFB7C7D8);
+        note.setPadding(0, dp(12), 0, dp(24));
+        root.addView(note);
 
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-            );
-            params.bottomMargin = 14;
-            root.addView(eraButton, params);
+        String[] symbols = {"Ⅰ", "Ⅱ", "Ⅲ"};
+        for (int i = 0; i < eras.length; i++) {
+            final String selectedEra = eras[i];
+            LinearLayout card = new LinearLayout(this);
+            card.setGravity(Gravity.CENTER_VERTICAL);
+            card.setOrientation(LinearLayout.VERTICAL);
+            card.setPadding(dp(18), dp(16), dp(18), dp(16));
+            GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                    new int[]{0xFF1A3048, 0xFF102238});
+            bg.setCornerRadius(dp(18));
+            bg.setStroke(dp(1), scenarioAccents[i]);
+            card.setBackground(bg);
+            card.setElevation(dp(3));
 
-            eraButton.setOnClickListener(view -> openCountrySelection(selectedEra));
+            TextView index = label("SCENARIO  " + symbols[i], 10, scenarioAccents[i]);
+            index.setGravity(Gravity.START);
+            card.addView(index);
+
+            TextView name = label(eras[i], 19, Color.WHITE);
+            name.setGravity(Gravity.START);
+            name.setTypeface(Typeface.DEFAULT_BOLD);
+            name.setPadding(0, dp(5), 0, dp(3));
+            card.addView(name);
+
+            TextView date = label(years[i], 12, muted);
+            date.setGravity(Gravity.START);
+            card.addView(date);
+
+            LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-1, -2);
+            cp.bottomMargin = dp(12);
+            root.addView(card, cp);
+            card.setOnClickListener(v -> openCountrySelection(selectedEra));
         }
 
-        Button backButton = new Button(this);
-        backButton.setText("بازگشت");
-        backButton.setAllCaps(false);
-        root.addView(backButton);
-        backButton.setOnClickListener(view -> finish());
+        TextView hint = label("برای انتخاب سناریو، کارت موردنظر را لمس کنید.", 11, 0xFF8296AC);
+        hint.setPadding(0, dp(12), 0, dp(8));
+        root.addView(hint);
+        Button back = new Button(this);
+        back.setText("بازگشت");
+        back.setAllCaps(false);
+        back.setTextColor(Color.WHITE);
+        GradientDrawable backBg = new GradientDrawable();
+        backBg.setColor(0xFF203650); backBg.setCornerRadius(dp(16));
+        back.setBackground(backBg);
+        root.addView(back, new LinearLayout.LayoutParams(-1, dp(50)));
+        back.setOnClickListener(v -> finish());
 
         setContentView(root);
     }
 
+    private int dp(int value) { return (int)(value * getResources().getDisplayMetrics().density + 0.5f); }
+    private TextView label(String value, int size, int color) {
+        TextView t = new TextView(this);
+        t.setText(value); t.setTextSize(size); t.setTextColor(color); t.setGravity(Gravity.CENTER);
+        return t;
+    }
     private void openCountrySelection(String era) {
         Intent intent = new Intent(this, CountrySelectionActivity.class);
         intent.putExtra("selected_era", era);
