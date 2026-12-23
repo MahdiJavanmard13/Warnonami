@@ -6,6 +6,9 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.content.res.ColorStateList;
+import android.graphics.drawable.RippleDrawable;
+import android.widget.ImageView;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.widget.Button;
@@ -38,9 +41,11 @@ public class MainActivity extends Activity {
         eyebrow.setLetterSpacing(0.13f);
         root.addView(eyebrow);
 
-        TextView crest = label("✦", 25, gold);
-        LinearLayout.LayoutParams crestP = wrap();
-        crestP.topMargin = dp(34);
+        ImageView crest = new ImageView(this);
+        crest.setImageResource(R.drawable.warnonami_crest);
+        crest.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        LinearLayout.LayoutParams crestP = new LinearLayout.LayoutParams(dp(154), dp(154));
+        crestP.topMargin = dp(12);
         root.addView(crest, crestP);
 
         TextView title = label("WARNONAMI", 36, Color.WHITE);
@@ -76,11 +81,11 @@ public class MainActivity extends Activity {
         featureP.bottomMargin = dp(26);
         root.addView(features, featureP);
 
-        Button newGame = actionButton("شروع کارزار جدید", gold, navy);
+        Button newGame = actionButton("▶   شروع کارزار جدید", gold, navy);
         root.addView(newGame);
         newGame.setOnClickListener(v -> showGameModeDialog());
 
-        Button savedGames = actionButton("ادامهٔ کارزار", panel, Color.WHITE);
+        Button savedGames = actionButton("↻   ادامهٔ کارزار", panel, Color.WHITE);
         root.addView(savedGames);
         savedGames.setOnClickListener(v -> showMyGamesDialog());
 
@@ -122,8 +127,13 @@ public class MainActivity extends Activity {
                 new int[]{background, background == gold ? 0xFFC99B4D : 0xFF203650});
         shape.setCornerRadius(dp(18));
         shape.setStroke(dp(1), background == gold ? 0xFFFFD995 : 0xFF3A526B);
-        button.setBackground(shape);
-        button.setElevation(dp(4));
+        GradientDrawable mask = new GradientDrawable();
+        mask.setColor(Color.WHITE);
+        mask.setCornerRadius(dp(18));
+        button.setBackground(new RippleDrawable(ColorStateList.valueOf(0x66FFFFFF), shape, mask));
+        button.setPadding(dp(16), 0, dp(16), 0);
+        button.setLetterSpacing(0.02f);
+        button.setElevation(dp(5));
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, dp(54));
         p.topMargin = dp(10); button.setLayoutParams(p);
         return button;
