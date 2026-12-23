@@ -5,6 +5,9 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.content.res.ColorStateList;
+import android.graphics.drawable.RippleDrawable;
+import android.widget.ImageView;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.widget.Button;
@@ -32,6 +35,14 @@ public class EraSelectionActivity extends Activity {
         eyebrow.setLetterSpacing(0.16f);
         root.addView(eyebrow);
 
+        ImageView crest = new ImageView(this);
+        crest.setImageResource(R.drawable.warnonami_crest);
+        crest.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        LinearLayout.LayoutParams crestParams = new LinearLayout.LayoutParams(dp(82), dp(82));
+        crestParams.gravity = Gravity.CENTER_HORIZONTAL;
+        crestParams.topMargin = dp(10);
+        root.addView(crest, crestParams);
+
         TextView title = label("دوران تاریخی", 29, Color.WHITE);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         title.setPadding(0, dp(18), 0, dp(4));
@@ -55,8 +66,13 @@ public class EraSelectionActivity extends Activity {
                     new int[]{0xFF1A3048, 0xFF102238});
             bg.setCornerRadius(dp(18));
             bg.setStroke(dp(1), scenarioAccents[i]);
-            card.setBackground(bg);
-            card.setElevation(dp(3));
+            GradientDrawable mask = new GradientDrawable();
+            mask.setColor(Color.WHITE);
+            mask.setCornerRadius(dp(18));
+            card.setBackground(new RippleDrawable(ColorStateList.valueOf(0x55E7BD70), bg, mask));
+            card.setElevation(dp(4));
+            card.setClickable(true);
+            card.setFocusable(true);
 
             TextView index = label("SCENARIO  " + symbols[i], 10, scenarioAccents[i]);
             index.setGravity(Gravity.START);
@@ -87,7 +103,11 @@ public class EraSelectionActivity extends Activity {
         back.setTextColor(Color.WHITE);
         GradientDrawable backBg = new GradientDrawable();
         backBg.setColor(0xFF203650); backBg.setCornerRadius(dp(16));
-        back.setBackground(backBg);
+        GradientDrawable backMask = new GradientDrawable();
+        backMask.setColor(Color.WHITE);
+        backMask.setCornerRadius(dp(16));
+        back.setBackground(new RippleDrawable(ColorStateList.valueOf(0x55FFFFFF), backBg, backMask));
+        back.setElevation(dp(3));
         root.addView(back, new LinearLayout.LayoutParams(-1, dp(50)));
         back.setOnClickListener(v -> finish());
 
