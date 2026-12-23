@@ -3,6 +3,12 @@ package com.warnonami.game;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.os.Bundle;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RectF;
+import android.view.View;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.Gravity;
@@ -100,7 +106,7 @@ public class CountrySelectionActivity extends Activity {
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(24, 28, 24, 20);
+        root.setPadding(dp(18), dp(28), dp(18), dp(20));
         root.setBackgroundColor(0xFF0F192D);
 
         TextView title = new TextView(this);
@@ -126,9 +132,10 @@ public class CountrySelectionActivity extends Activity {
         root.addView(search);
 
         ListView listView = new ListView(this);
-        adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1,
-                new ArrayList<>(Arrays.asList(countries)));
+        adapter = new FlagAdapter(countries);
         listView.setAdapter(adapter);
+        listView.setDivider(new android.graphics.drawable.ColorDrawable(0xFF29384B));
+        listView.setDividerHeight(dp(1));
         root.addView(listView, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
 
@@ -162,6 +169,96 @@ public class CountrySelectionActivity extends Activity {
         else source = CURRENT_COUNTRIES;
 
         return source.split("\\n");
+    }
+
+    private int dp(float value) { return (int)(value * getResources().getDisplayMetrics().density + 0.5f); }
+
+    /** Text rows use locally drawn flag artwork; no emoji glyphs are rendered. */
+    private class FlagAdapter extends ArrayAdapter<String> {
+        FlagAdapter(String[] items) { super(CountrySelectionActivity.this, android.R.layout.simple_list_item_1, new ArrayList<>(Arrays.asList(items))); }
+        @Override public android.view.View getView(int position, android.view.View convertView, android.view.ViewGroup parent) {
+            String entry = getItem(position);
+            String[] parts = entry.split("\\|", 2);
+            String emoji = parts.length > 0 ? parts[0] : "";
+            String name = parts.length > 1 ? parts[1] : entry;
+            LinearLayout row = new LinearLayout(CountrySelectionActivity.this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(dp(16), dp(13), dp(12), dp(13));
+            FlagView flag = new FlagView(flagCode(emoji, name));
+            row.addView(flag, new LinearLayout.LayoutParams(dp(38), dp(25)));
+            TextView label = new TextView(CountrySelectionActivity.this);
+            label.setText(name);
+            label.setTextColor(Color.WHITE);
+            label.setTextSize(20);
+            label.setGravity(Gravity.CENTER_VERTICAL);
+            label.setPadding(dp(10), 0, 0, 0);
+            row.addView(label, new LinearLayout.LayoutParams(0, -2, 1));
+            return row;
+        }
+    }
+
+    private String flagCode(String emoji, String name) {
+        if (name.contains("شوروی")) return "SU";
+        if (name.contains("امپراتوری آلمان")) return "DE_IMPERIAL";
+        if (name.contains("اتریش-مجارستان")) return "AH";
+        if (name.contains("عثمانی")) return "OT";
+        if (name.contains("پادشاهی بلغارستان")) return "BG";
+        if (name.contains("پادشاهی صربستان")) return "RS";
+        if (name.contains("مونته‌نگرو")) return "ME";
+        if (name.contains("امپراتوری روسیه")) return "RU_IMPERIAL";
+        if (name.contains("اتحادیه آفریقای جنوبی")) return "ZA";
+        int[] cps = emoji.codePoints().toArray();
+        if (cps.length >= 2 && cps[0] >= 0x1F1E6 && cps[0] <= 0x1F1FF
+                && cps[1] >= 0x1F1E6 && cps[1] <= 0x1F1FF) {
+            return "" + (char)('A' + cps[0] - 0x1F1E6) + (char)('A' + cps[1] - 0x1F1E6);
+        }
+        return "UN";
+    }
+
+    private class FlagView extends View {
+        private final String code;
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF r = new RectF();
+        FlagView(String code) { super(CountrySelectionActivity.this); this.code = code; setLayerType(View.LAYER_TYPE_SOFTWARE, null); }
+        private void rect(Canvas c,float l,float t,float rr,float b,int color) { p.setStyle(Paint.Style.FILL); p.setColor(color); c.drawRect(l,t,rr,b,p); }
+        private void h(Canvas c,int a,int b,int d) { float w=getWidth(),hh=getHeight(); rect(c,0,0,w,hh/3,a); rect(c,0,hh/3,w,2*hh/3,b); rect(c,0,2*hh/3,w,hh,d); }
+        private void v(Canvas c,int a,int b,int d) { float w=getWidth(),hh=getHeight(); rect(c,0,0,w/3,hh,a); rect(c,w/3,0,2*w/3,hh,b); rect(c,2*w/3,0,w,hh,d); }
+        private void disc(Canvas c,float x,float y,float radius,int color) { p.setStyle(Paint.Style.FILL);p.setColor(color);c.drawCircle(x,y,radius,p); }
+        private void star(Canvas c,float x,float y,float radius,int color) {
+            Path path=new Path(); for(int i=0;i<10;i++){double a=-Math.PI/2+i*Math.PI/5;float rr=i%2==0?radius:radius*.42f;float xx=x+(float)Math.cos(a)*rr,yy=y+(float)Math.sin(a)*rr;if(i==0)path.moveTo(xx,yy);else path.lineTo(xx,yy);} path.close();p.setColor(color);p.setStyle(Paint.Style.FILL);c.drawPath(path,p);
+        }
+        private void crescent(Canvas c,float x,float y,float radius,int color,int bg) { disc(c,x,y,radius,color);disc(c,x+radius*.38f,y-radius*.12f,radius*.82f,bg);star(c,x+radius*.95f,y-radius*.18f,radius*.25f,color); }
+        @Override protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas); float w=getWidth(),hh=getHeight(); int W=Color.WHITE, R=0xFFD52B1E, B=0xFF003399, G=0xFF009246, Y=0xFFFFD700;
+            canvas.save(); Path clip=new Path(); r.set(0,0,w,hh);clip.addRoundRect(r,dp(3),dp(3),Path.Direction.CW);canvas.clipPath(clip);
+            switch(code) {
+                case "DE_IMPERIAL": h(canvas,Color.BLACK,W,0xFFCC0000); break;
+                case "AH": h(canvas,0xFFCE2028,W,0xFFCE2028); rect(canvas,w*.42f,hh*.28f,w*.58f,hh*.72f,0xFFE7C65A); break;
+                case "OT": rect(canvas,0,0,w,hh,0xFFE30A17); crescent(canvas,w*.43f,hh*.5f,hh*.27f,W,0xFFE30A17); break;
+                case "RU_IMPERIAL": h(canvas,W,0xFF0039A6,R); break;
+                case "SU": rect(canvas,0,0,w,hh,0xFFCC0000); star(canvas,w*.27f,hh*.28f,hh*.19f,Y); p.setColor(Y);p.setStrokeWidth(dp(2));canvas.drawLine(w*.20f,hh*.65f,w*.38f,hh*.65f,p);canvas.drawLine(w*.29f,hh*.52f,w*.29f,hh*.82f,p);canvas.drawLine(w*.23f,hh*.55f,w*.36f,hh*.77f,p);canvas.drawLine(w*.36f,hh*.55f,w*.23f,hh*.77f,p);break;
+                case "GB": rect(canvas,0,0,w,hh,0xFF012169); p.setStrokeWidth(dp(5));p.setColor(W);canvas.drawLine(0,0,w,hh,p);canvas.drawLine(w,0,0,hh,p);p.setStrokeWidth(dp(2));p.setColor(R);canvas.drawLine(0,0,w,hh,p);canvas.drawLine(w,0,0,hh,p);rect(canvas,w*.42f,0,w*.58f,hh,W);rect(canvas,0,hh*.36f,w,hh*.64f,W);rect(canvas,w*.46f,0,w*.54f,hh,R);rect(canvas,0,hh*.43f,w,hh*.57f,R);break;
+                case "FR": v(canvas,0xFF0055A4,W,0xFFEF4135);break;
+                case "DE": h(canvas,Color.BLACK,0xFFDD0000,0xFFFFCE00);break;
+                case "RU": h(canvas,W,0xFF0039A6,R);break;
+                case "BG": h(canvas,W,0xFF00966E,R);break;
+                case "RS": h(canvas,R,0xFF0C4076,W);break;
+                case "ME": rect(canvas,0,0,w,hh,0xFFC8102E);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(2));p.setColor(Y);canvas.drawRect(dp(2),dp(2),w-dp(2),hh-dp(2),p);break;
+                case "BE": v(canvas,Color.BLACK,0xFFFFD90C,R);break;
+                case "IT": v(canvas,G,W,R);break;
+                case "JP": rect(canvas,0,0,w,hh,W);disc(canvas,w/2,hh/2,hh*.28f,0xFFBC002D);break;
+                case "RO": v(canvas,0xFF002B7F,0xFFFCD116,0xFFCE1126);break;
+                case "GR": h(canvas,W,0xFF0D5EAF,W);for(int i=0;i<4;i++)rect(canvas,0,hh*(.18f+i*.16f),w,hh*(.23f+i*.16f),W);rect(canvas,0,0,w*.38f,hh*.58f,0xFF0D5EAF);rect(canvas,w*.14f,0,w*.24f,hh*.58f,W);rect(canvas,0,hh*.23f,w*.38f,hh*.35f,W);break;
+                case "US": for(int i=0;i<13;i++)rect(canvas,0,hh*i/13,w,hh*(i+1)/13,i%2==0?0xFFB22234:W);rect(canvas,0,0,w*.43f,hh*.54f,0xFF3C3B6E);for(int y=0;y<3;y++)for(int x=0;x<4;x++)disc(canvas,w*(.06f+x*.095f),hh*(.09f+y*.16f),dp(.65f),W);break;
+                case "CN": rect(canvas,0,0,w,hh,0xFFDE2910);star(canvas,w*.27f,hh*.35f,hh*.23f,0xFFFFDE00);break;
+                case "IN": h(canvas,0xFFFF9933,W,0xFF138808);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(1));p.setColor(0xFF000080);canvas.drawCircle(w/2,hh/2,hh*.16f,p);break;
+                case "TR": rect(canvas,0,0,w,hh,0xFFE30A17);crescent(canvas,w*.43f,hh*.5f,hh*.27f,W,0xFFE30A17);break;
+                case "ZA": h(canvas,0xFFDE3831,W,0xFF007A4D);rect(canvas,0,hh*.32f,w*.55f,hh*.68f,0xFF002395);break;
+                default: h(canvas,0xFF1D4E89,W,0xFF1D4E89);break;
+            }
+            canvas.restore();p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(1));p.setColor(0x667F91A5);canvas.drawRoundRect(r,dp(3),dp(3),p);p.setStyle(Paint.Style.FILL);
+        }
     }
 
     private void confirmCountry(String countryEntry) {
