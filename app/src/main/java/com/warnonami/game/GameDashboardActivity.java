@@ -82,7 +82,7 @@ public class GameDashboardActivity extends Activity {
         crest.setImageResource(R.drawable.warnonami_crest);
         crest.setScaleType(ImageView.ScaleType.FIT_CENTER);
         brandRow.addView(crest, new LinearLayout.LayoutParams(dp(58), dp(58)));
-        TextView brand = label("WARNONAMI\\nGRAND STRATEGY", 11, gold);
+        TextView brand = label("WARNONAMI\nGRAND STRATEGY", 11, gold);
         brand.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
         brand.setLetterSpacing(0.08f);
         LinearLayout.LayoutParams brandTextParams = new LinearLayout.LayoutParams(-2, dp(58));
