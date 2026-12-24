@@ -19,7 +19,7 @@ SESSION.headers["User-Agent"] = "WARNONAMI/10.0 (offline scenario-one flag asset
 # Scenario one is the WWI scenario. Do not fetch assets for later scenarios
 # or the full world country catalogue in this build.
 SCENARIO_ONE_CODES = [
-    "DE", "AT", "TR", "BG", "RS", "ME", "RU", "FR", "GB", "BE",
+    "DE_IMPERIAL", "AH_MERCHANT", "OT", "BG", "RS", "ME_1914", "RU_IMPERIAL", "FR", "GB", "BE",
     "IT", "JP", "RO", "GR", "PT", "US", "BR", "TH", "CN", "LR",
     "AL", "NL", "LU", "ES", "SE", "NO", "DK", "CH", "IR_1914",
     "AF", "ET", "MX", "AR", "CL", "CA", "AU", "NZ", "ZA", "IN",
