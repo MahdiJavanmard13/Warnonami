@@ -222,6 +222,11 @@ public class CountrySelectionActivity extends Activity {
     }
 
     private String flagCode(String emoji, String name) {
+        if (name.contains("ایران")) {
+            if (selectedEra.contains("اول")) return "IR_1914";
+            if (selectedEra.contains("دوم")) return "IR_WW2";
+            return "IR";
+        }
         if (name.contains("شوروی")) return "SU";
         if (name.contains("امپراتوری آلمان")) return "DE_IMPERIAL";
         if (name.contains("اتریش-مجارستان")) return "AH_MERCHANT";
