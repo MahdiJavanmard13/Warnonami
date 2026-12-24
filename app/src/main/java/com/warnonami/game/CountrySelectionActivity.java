@@ -8,6 +8,11 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.widget.ImageView;
+import java.io.InputStream;
+import java.util.HashMap;
 import android.view.View;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -185,8 +190,12 @@ public class CountrySelectionActivity extends Activity {
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setPadding(dp(16), dp(13), dp(12), dp(13));
-            FlagView flag = new FlagView(flagCode(emoji, name));
-            row.addView(flag, new LinearLayout.LayoutParams(dp(38), dp(25)));
+            String code = flagCode(emoji, name);
+            ImageView flag = new ImageView(CountrySelectionActivity.this);
+            flag.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            flag.setImageBitmap(loadWikimediaFlag(code));
+            flag.setBackgroundColor(0xFF1B2940);
+            row.addView(flag, new LinearLayout.LayoutParams(dp(42), dp(28)));
             TextView label = new TextView(CountrySelectionActivity.this);
             label.setText(name);
             label.setTextColor(Color.WHITE);
@@ -198,7 +207,26 @@ public class CountrySelectionActivity extends Activity {
         }
     }
 
+    private final HashMap<String, Bitmap> flagBitmapCache = new HashMap<>();
+
+    private Bitmap loadWikimediaFlag(String code) {
+        if (flagBitmapCache.containsKey(code)) return flagBitmapCache.get(code);
+        Bitmap bitmap = null;
+        try (InputStream input = getAssets().open("flags/" + code + ".png")) {
+            bitmap = BitmapFactory.decodeStream(input);
+        } catch (Exception ignored) {
+            // Missing source artwork stays blank rather than showing an inaccurate flag.
+        }
+        flagBitmapCache.put(code, bitmap);
+        return bitmap;
+    }
+
     private String flagCode(String emoji, String name) {
+        if (name.contains("ایران")) {
+            if (selectedEra.contains("اول")) return "IR_1914";
+            if (selectedEra.contains("دوم")) return "IR_WW2";
+            return "IR";
+        }
         if (name.contains("شوروی")) return "SU";
         if (name.contains("امپراتوری آلمان")) return "DE_IMPERIAL";
         if (name.contains("اتریش-مجارستان")) return "AH_MERCHANT";
