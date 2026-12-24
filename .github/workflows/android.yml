@@ -37,10 +37,10 @@ jobs:
         with:
           gradle-version: '9.6.0'
 
-      - name: Install the 10 selected WWI flag assets
+      - name: Download and validate the 10 selected WWI flag assets
         run: |
-          mkdir -p app/src/main/assets/flags
-          unzip -o tools/scenario-one-flags.zip -d app/src/main/assets/flags
+          python3 -m pip install --disable-pip-version-check requests cairosvg pycountry pillow
+          python3 tools/download_wikimedia_flags.py
           test "$(find app/src/main/assets/flags -maxdepth 1 -name "*.jpg" | wc -l)" -eq 10
 
       - name: Build APK
