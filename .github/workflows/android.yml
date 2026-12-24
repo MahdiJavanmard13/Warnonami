@@ -37,10 +37,8 @@ jobs:
         with:
           gradle-version: '9.6.0'
 
-      - name: Prepare offline Wikimedia flag assets
-        run: |
-          python3 -m pip install --disable-pip-version-check cairosvg pycountry requests
-          python3 tools/download_wikimedia_flags.py
+      - name: Use built-in offline flag artwork
+        run: echo "Scenario flags are rendered locally; no external downloads required."
 
       - name: Build APK
         run: gradle --no-daemon :app:assembleDebug

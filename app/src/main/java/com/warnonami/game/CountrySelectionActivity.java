@@ -191,10 +191,7 @@ public class CountrySelectionActivity extends Activity {
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setPadding(dp(16), dp(13), dp(12), dp(13));
             String code = flagCode(emoji, name);
-            ImageView flag = new ImageView(CountrySelectionActivity.this);
-            flag.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            flag.setImageBitmap(loadWikimediaFlag(code));
-            flag.setBackgroundColor(0xFF1B2940);
+            FlagView flag = new FlagView(code);
             row.addView(flag, new LinearLayout.LayoutParams(dp(42), dp(28)));
             TextView label = new TextView(CountrySelectionActivity.this);
             label.setText(name);
@@ -343,6 +340,24 @@ public class CountrySelectionActivity extends Activity {
                 case "CA": rect(canvas,0,0,w,hh,W);rect(canvas,0,0,w*.25f,hh,0xFFD80621);rect(canvas,w*.75f,0,w,hh,0xFFD80621);star(canvas,w*.5f,hh*.5f,hh*.25f,0xFFD80621);break;
                 case "BR": rect(canvas,0,0,w,hh,0xFF009739);diamond(canvas,0xFFFFDF00);disc(canvas,w*.5f,hh*.5f,hh*.22f,0xFF002776);break;
                 case "MX": v(canvas,0xFF006847,W,0xFFCE1126);disc(canvas,w*.5f,hh*.5f,hh*.08f,0xFF8C6A35);break;
+                case "IR_1914":
+                    h(canvas,0xFF239F40,W,0xFFDA0000);
+                    // Qajar-era Lion and Sun emblem, drawn locally for the WWI scenario.
+                    float sunX=w*.50f, sunY=hh*.50f, sunR=hh*.17f;
+                    for(int ray=0;ray<12;ray++){
+                        double a=ray*Math.PI/6;
+                        line(canvas,sunX+(float)Math.cos(a)*sunR*.78f,sunY+(float)Math.sin(a)*sunR*.78f,
+                                sunX+(float)Math.cos(a)*sunR*1.18f,sunY+(float)Math.sin(a)*sunR*1.18f,0xFFD5A33B,dp(1.2f));
+                    }
+                    disc(canvas,sunX,sunY,sunR,0xFFD5A33B);
+                    Path lion=new Path();
+                    lion.moveTo(w*.43f,hh*.57f); lion.lineTo(w*.57f,hh*.57f);
+                    lion.lineTo(w*.55f,hh*.64f); lion.lineTo(w*.48f,hh*.64f);
+                    lion.lineTo(w*.46f,hh*.60f); lion.lineTo(w*.43f,hh*.62f);
+                    lion.lineTo(w*.41f,hh*.59f); lion.close();
+                    p.setColor(0xFF8B4513); p.setStyle(Paint.Style.FILL); canvas.drawPath(lion,p);
+                    star(canvas,w*.56f,hh*.43f,hh*.045f,0xFF8B4513);
+                    break;
                 case "IR": h(canvas,0xFF239F40,W,0xFFDA0000);rect(canvas,w*.45f,hh*.42f,w*.55f,hh*.58f,0xFFDA0000);break;
                 case "IE": v(canvas,0xFF169B62,W,0xFFFF883E);break;
                 case "NL": h(canvas,0xFFAE1C28,W,0xFF21468B);break;
