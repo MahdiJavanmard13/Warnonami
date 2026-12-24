@@ -37,8 +37,11 @@ jobs:
         with:
           gradle-version: '9.6.0'
 
-      - name: Use built-in offline flag artwork
-        run: echo "Scenario flags are rendered locally; no external downloads required."
+      - name: Install the 10 selected WWI flag assets
+        run: |
+          mkdir -p app/src/main/assets/flags
+          unzip -o tools/scenario-one-flags.zip -d app/src/main/assets/flags
+          test "$(find app/src/main/assets/flags -maxdepth 1 -name "*.jpg" | wc -l)" -eq 10
 
       - name: Build APK
         run: gradle --no-daemon :app:assembleDebug
