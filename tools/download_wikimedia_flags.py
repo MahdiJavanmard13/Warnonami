@@ -2,7 +2,7 @@
 """Download Wikimedia Commons flag SVGs and bundle offline PNG assets."""
 from pathlib import Path
 from urllib.parse import quote
-import re, sys, time
+import re, sys, time, random
 import requests, pycountry, cairosvg
 
 OUT = Path("app/src/main/assets/flags")
@@ -14,6 +14,8 @@ S.headers["User-Agent"] = "WARNONAMI/9.0 educational game; Wikimedia Commons ass
 # the build stops instead of silently displaying a modern or unrelated flag.
 HISTORICAL = {
  "DE_IMPERIAL": ["Flag of the German Empire.svg", "Flag of German Empire.svg"],
+ "IR_1914": ["Flag of Iran (1907-1980).svg", "Flag of Iran (1907–1980).svg"],
+ "IR_WW2": ["Flag of Iran (1907-1980).svg", "Flag of Iran (1907–1980).svg"],
  "AH_MERCHANT": ["Austro-Hungarian naval ensign.svg", "Flag of Austria-Hungary (1869-1918).svg"],
  "OT": ["Flag of the Ottoman Empire.svg", "Ottoman flag.svg"],
  "BG": ["Flag of Bulgaria.svg"],
@@ -35,17 +37,40 @@ ALIASES = {"CZ":"Czech Republic","CV":"Cape Verde","SZ":"Eswatini","MK":"North M
  "VA":"Vatican City","CD":"Democratic Republic of the Congo","CG":"Republic of the Congo",
  "TL":"East Timor","TZ":"Tanzania","MD":"Moldova","RU":"Russia"}
 
+def request_with_retry(url, *, params=None, timeout=40, attempts=5):
+    last_error = None
+    for attempt in range(attempts):
+        try:
+            response = S.get(url, params=params, timeout=timeout, allow_redirects=True)
+            response.raise_for_status()
+            return response
+        except (requests.RequestException, ValueError) as exc:
+            last_error = exc
+            delay = min(2 ** attempt, 16) + random.random()
+            print(f"Network/API retry {attempt + 1}/{attempts}: {exc}; waiting {delay:.1f}s")
+            time.sleep(delay)
+    raise RuntimeError(f"Wikimedia request failed after {attempts} attempts: {last_error}")
+
 def fetch_title(title):
     url = "https://commons.wikimedia.org/wiki/Special:FilePath/" + quote(title, safe="")
-    r = S.get(url, timeout=40, allow_redirects=True)
+    try:
+        r = request_with_retry(url, timeout=45, attempts=4)
+    except RuntimeError as exc:
+        print("File fetch failed:", title, exc)
+        return None
     if r.status_code == 200 and (b"<svg" in r.content[:5000] or b"<?xml" in r.content[:500]):
         return r.content
     return None
 
 def search_svg(query):
     api = "https://commons.wikimedia.org/w/api.php"
-    data = S.get(api, params={"action":"query","list":"search","srnamespace":6,
-        "srsearch":query,"srlimit":10,"format":"json"}, timeout=30).json()
+    try:
+        response = request_with_retry(api, params={"action":"query","list":"search","srnamespace":6,
+            "srsearch":query,"srlimit":10,"format":"json"}, timeout=35, attempts=5)
+        data = response.json()
+    except (RuntimeError, ValueError, requests.RequestException) as exc:
+        print("Commons search unavailable:", query, exc)
+        return None, None
     for hit in data.get("query",{}).get("search",[]):
         title = hit["title"]
         if title.lower().endswith(".svg"):
