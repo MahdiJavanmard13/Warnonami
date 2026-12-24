@@ -30,7 +30,7 @@ HISTORICAL = {
     "AH_MERCHANT": ["Austro-Hungarian naval ensign.svg", "Flag of Austria-Hungary (1869-1918).svg"],
     "OT": ["Flag of the Ottoman Empire.svg", "Ottoman flag.svg"],
     "RS": ["Flag of Serbia (1882-1918).svg", "Flag of the Kingdom of Serbia.svg"],
-    "ME_1914": ["Flag of Montenegro (1905-1918).svg", "Flag of the Kingdom of Montenegro.svg"],
+    "ME_1914": ["Flag of Montenegro (1905–1918).svg", "Flag of the Kingdom of Montenegro (1905–1918).svg", "Flag of Montenegro (1905-1918).svg", "Flag of the Kingdom of Montenegro.svg"],
     "RU_IMPERIAL": ["Flag of Russia (1914-1917).svg", "Flag of the Russian Empire.svg"],
     "IR_1914": ["Flag of Iran (1907-1980).svg", "Flag of Iran (1907–1980).svg"],
 }
