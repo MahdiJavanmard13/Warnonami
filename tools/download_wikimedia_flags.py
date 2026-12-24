@@ -6,8 +6,10 @@ import random
 import re
 import sys
 import time
+from io import BytesIO
 
 import cairosvg
+from PIL import Image
 import pycountry
 import requests
 
@@ -19,10 +21,8 @@ SESSION.headers["User-Agent"] = "WARNONAMI/10.0 (offline scenario-one flag asset
 # Scenario one is the WWI scenario. Do not fetch assets for later scenarios
 # or the full world country catalogue in this build.
 SCENARIO_ONE_CODES = [
-    "DE_IMPERIAL", "AH_MERCHANT", "OT", "BG", "RS", "ME_1914", "RU_IMPERIAL", "FR", "GB", "BE",
-    "IT", "JP", "RO", "GR", "PT", "US", "BR", "TH", "CN", "LR",
-    "AL", "NL", "LU", "ES", "SE", "NO", "DK", "CH", "IR_1914",
-    "AF", "ET", "MX", "AR", "CL", "CA", "AU", "NZ", "ZA", "IN",
+    "DE_IMPERIAL", "AH_MERCHANT", "OT", "BG", "RS",
+    "ME_1914", "RU_IMPERIAL", "FR", "GB", "IR_1914",
 ]
 
 HISTORICAL = {
@@ -40,7 +40,7 @@ ALIASES = {
     "KR": "South Korea", "CN": "China", "IR": "Iran",
 }
 
-def get_with_retry(url, params=None, attempts=5):
+def get_with_retry(url, params=None, attempts=9):
     last = None
     for attempt in range(attempts):
         try:
@@ -99,8 +99,9 @@ def search_svg(query):
 
 def save(code, raw, title):
     try:
-        png = cairosvg.svg2png(bytestring=raw, output_width=420, output_height=280)
-        (OUT / (code + ".png")).write_bytes(png)
+        png = cairosvg.svg2png(bytestring=raw, output_width=840, output_height=560)
+        with Image.open(BytesIO(png)) as image:
+            image.convert("RGB").save(OUT / (code + ".jpg"), format="JPEG", quality=94, optimize=True)
         print(f"{code} <- {title}")
         return True
     except Exception as exc:
@@ -137,7 +138,7 @@ for index, code in enumerate(SCENARIO_ONE_CODES):
     time.sleep(1.2)
 
 (OUT / "SOURCES.txt").write_text(
-    "WARNONAMI V10 includes only flags used by scenario one (WWI). "
+    "WARNONAMI V10 includes the ten selected flag assets for scenario one (WWI). "
     "See each Wikimedia Commons file page for author and license details.\\n",
     encoding="utf-8",
 )
