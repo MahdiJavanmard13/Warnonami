@@ -11,7 +11,6 @@ import android.view.ScaleGestureDetector;
 import android.view.View;
 import android.widget.Toast;
 import android.util.JsonReader;
-import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.zip.GZIPInputStream;
@@ -143,19 +142,6 @@ public class PoliticalWorldMapView extends View {
             reader.endArray();
         }
         reader.endArray();
-    }
-
-    private void addPolygon(JSONArray rings,CountryShape c)throws Exception{
-        for(int r=0;r<rings.length();r++){
-            JSONArray ring=rings.getJSONArray(r); if(ring.length()<3)continue;
-            for(int i=0;i<ring.length();i++){
-                JSONArray pt=ring.getJSONArray(i); float lon=(float)pt.getDouble(0),lat=(float)pt.getDouble(1);
-                float x=(lon+180f)/360f*MAP_W; double rad=Math.toRadians(Math.max(-85f,Math.min(85f,lat)));
-                float y=(float)((1d-Math.log(Math.tan(Math.PI/4d+rad/2d))/Math.PI)/2d*MAP_H);
-                if(i==0)c.path.moveTo(x,y);else c.path.lineTo(x,y);
-                c.bounds.union(x,y);
-            } c.path.close();
-        }
     }
 
     private int palette(int seed){
