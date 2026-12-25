@@ -95,7 +95,9 @@ public class PoliticalWorldMapView extends View {
             if(admin1){
                 RegionShape region=new RegionShape();
                 region.name=preferredName(props,"name_fa","name");
-                region.countryName=countryNames.getOrDefault(props.optString("country_code",""),props.optString("country_code",""));
+                String parentCode=props.optString("country_code","");
+                String parentName=countryNames.get(parentCode);
+                region.countryName=parentName==null?parentCode:parentName;
                 region.code=props.optString("iso_code","");
                 region.path=path; region.bounds=bounds;
                 regions.add(region);
