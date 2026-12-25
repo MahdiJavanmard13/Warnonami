@@ -1,6 +1,8 @@
 package com.warnonami.game;
 
 import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -17,12 +19,16 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /** Offline political map with fitted projection, labels, pan, pinch zoom and country hit-testing. */
 public class PoliticalWorldMapView extends View {
     public interface CountryTapListener { void onCountryTap(String name, String code); default void onRegionTap(String name, String countryName, String code) { } }
     private static final float MAP_W=1000f, MAP_H=500f;
     private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final ExecutorService mapLoader=Executors.newSingleThreadExecutor();
+    private final Handler mainHandler=new Handler(Looper.getMainLooper());
     private final List<CountryShape> countries=new ArrayList<>();
     private final List<RegionShape> regions=new ArrayList<>();
     private final java.util.Map<String,String> countryNames=new java.util.HashMap<>();
@@ -63,11 +69,39 @@ public class PoliticalWorldMapView extends View {
                 Toast.makeText(getContext(),"بارگذاری نقشهٔ آفلاین ناموفق بود",Toast.LENGTH_LONG).show();
             }
         }
-        try {
-            loadFeatures(readAssetJson("maps/world_admin1.geojson"), true);
-        } catch (Exception ignored) {
-            // The base country map remains usable when regional data is unavailable.
-        }
+        loadRegionsAsync();
+    }
+
+    private void loadRegionsAsync(){
+        mapLoader.execute(() -> {
+            try {
+                JSONObject root=readAssetJson("maps/world_admin1.geojson");
+                List<RegionShape> loaded=new ArrayList<>();
+                JSONArray features=root.getJSONArray("features");
+                for(int i=0;i<features.length();i++){
+                    JSONObject f=features.getJSONObject(i), props=f.optJSONObject("properties"), geo=f.optJSONObject("geometry");
+                    if(props==null||geo==null)continue;
+                    JSONArray coords=geo.optJSONArray("coordinates");
+                    if(coords==null)continue;
+                    Path path=new Path();path.setFillType(Path.FillType.EVEN_ODD);
+                    RectF bounds=new RectF();String type=geo.optString("type");
+                    if("Polygon".equals(type))addPolygon(coords,path,bounds);
+                    else if("MultiPolygon".equals(type)){for(int j=0;j<coords.length();j++)addPolygon(coords.getJSONArray(j),path,bounds);}
+                    else continue;
+                    if(bounds.isEmpty())continue;
+                    RegionShape region=new RegionShape();
+                    region.name=preferredName(props,"name_fa","name");
+                    String parentCode=props.optString("country_code","");
+                    String parentName=countryNames.get(parentCode);
+                    region.countryName=parentName==null?parentCode:parentName;
+                    region.code=props.optString("iso_code","");
+                    region.path=path;region.bounds=bounds;loaded.add(region);
+                }
+                mainHandler.post(() -> { regions.addAll(loaded);invalidate(); });
+            } catch (Exception ignored) {
+                // The detailed country map remains usable if admin-1 data cannot load.
+            }
+        });
     }
 
     private JSONObject readAssetJson(String path) throws Exception {
@@ -92,25 +126,14 @@ public class PoliticalWorldMapView extends View {
             else if("MultiPolygon".equals(type)){for(int j=0;j<coords.length();j++)addPolygon(coords.getJSONArray(j),path,bounds);}
             else continue;
             if(bounds.isEmpty())continue;
-            if(admin1){
-                RegionShape region=new RegionShape();
-                region.name=preferredName(props,"name_fa","name");
-                String parentCode=props.optString("country_code","");
-                String parentName=countryNames.get(parentCode);
-                region.countryName=parentName==null?parentCode:parentName;
-                region.code=props.optString("iso_code","");
-                region.path=path; region.bounds=bounds;
-                regions.add(region);
-            }else{
-                CountryShape country=new CountryShape();
-                country.name=preferredName(props,"name_fa","name");
-                country.code=props.optString("code",f.optString("id",""));
-                country.path=path; country.bounds=bounds;
-                country.hit=new Region(); country.hit.setPath(path,new Region(0,0,(int)MAP_W,(int)MAP_H));
-                country.color=palette((country.code.isEmpty()?country.name:country.code).hashCode());
-                countries.add(country);
-                countryNames.put(country.code,country.name);
-            }
+            CountryShape country=new CountryShape();
+            country.name=preferredName(props,"name_fa","name");
+            country.code=props.optString("code",f.optString("id",""));
+            country.path=path; country.bounds=bounds;
+            country.hit=new Region(); country.hit.setPath(path,new Region(0,0,(int)MAP_W,(int)MAP_H));
+            country.color=palette((country.code.isEmpty()?country.name:country.code).hashCode());
+            countries.add(country);
+            countryNames.put(country.code,country.name);
         }
     }
 
