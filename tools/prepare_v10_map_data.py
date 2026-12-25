@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Download, normalize, validate and gzip Natural Earth 5.1.1 map data."""
+"""Download, normalize, validate and gzip Natural Earth 5.1.1 map data.
+
+The workflow rebases generated assets onto the latest branch before pushing.
+"""
 import gzip, hashlib, io, json, os, pathlib, urllib.request, zipfile
 import shapefile
 
