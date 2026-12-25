@@ -163,27 +163,91 @@ public class PoliticalWorldMapView extends View {
     @Override protected void onSizeChanged(int w,int h,int ow,int oh){super.onSizeChanged(w,h,ow,oh);updateBase();}
 
     @Override protected void onDraw(Canvas canvas){
-        super.onDraw(canvas); canvas.drawColor(0xFF071A2C);
-        canvas.save(); canvas.translate(offsetX,offsetY); canvas.scale(baseScale*zoom,baseScale*zoom);
-        p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(.65f);p.setColor(0xFF25445A);
-        for(int lon=-150;lon<=150;lon+=30){float x=(lon+180f)/360f*MAP_W;canvas.drawLine(x,0,x,MAP_H,p);}
-        for(int lat=-60;lat<=60;lat+=30){double r=Math.toRadians(lat);float y=(float)((1-Math.log(Math.tan(Math.PI/4+r/2))/Math.PI)/2*MAP_H);canvas.drawLine(0,y,MAP_W,y,p);}
-        for(CountryShape c:countries){
-            p.setStyle(Paint.Style.FILL);p.setColor(c==selected?0xFFE0B66A:c.color);canvas.drawPath(c.path,p);
-            p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(c==selected?2.2f:0.8f);p.setColor(c==selected?0xFFFFE9B5:0xFFB8C9C1);canvas.drawPath(c.path,p);
+        super.onDraw(canvas);
+        // WARNONAMI's custom 2D atlas style: deep ocean, quiet graticule and layered land.
+        p.setStyle(Paint.Style.FILL);
+        p.setShader(new android.graphics.LinearGradient(0,0,getWidth(),getHeight(),
+                new int[]{0xFF102C43,0xFF071827,0xFF0B2032},null,android.graphics.Shader.TileMode.CLAMP));
+        canvas.drawRect(0,0,getWidth(),getHeight(),p);
+        p.setShader(null);
+
+        canvas.save();
+        canvas.translate(offsetX,offsetY);
+        canvas.scale(baseScale*zoom,baseScale*zoom);
+
+        // Subtle latitude/longitude grid stays behind the land.
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(.55f);
+        p.setColor(0x443F7188);
+        for(int lon=-150;lon<=150;lon+=30){
+            float x=(lon+180f)/360f*MAP_W;
+            canvas.drawLine(x,0,x,MAP_H,p);
         }
+        for(int lat=-60;lat<=60;lat+=30){
+            double r=Math.toRadians(lat);
+            float y=(float)((1-Math.log(Math.tan(Math.PI/4+r/2))/Math.PI)/2*MAP_H);
+            canvas.drawLine(0,y,MAP_W,y,p);
+        }
+        p.setStrokeWidth(1.05f);
+        p.setColor(0x665A91A4);
+        float equator=(float)(0.5d*MAP_H);
+        canvas.drawLine(0,equator,MAP_W,equator,p);
+
+        // A soft offset shadow separates continents from the ocean without 3D geometry.
+        for(CountryShape c:countries){
+            p.setStyle(Paint.Style.FILL);
+            p.setShadowLayer(2.4f,0,1.4f,0x99020B12);
+            p.setColor(0xFF020B12);
+            canvas.drawPath(c.path,p);
+            p.clearShadowLayer();
+
+            p.setColor(c==selected?0xFFD8B36B:c.color);
+            canvas.drawPath(c.path,p);
+
+            // Thin warm coastline and internal political borders.
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeJoin(Paint.Join.ROUND);
+            p.setStrokeCap(Paint.Cap.ROUND);
+            p.setStrokeWidth(c==selected?1.8f:0.72f);
+            p.setColor(c==selected?0xFFFFE5A6:0xFFB5C9C5);
+            canvas.drawPath(c.path,p);
+        }
+
         float labelThreshold=zoom>2.2f?950f:zoom>1.35f?2600f:9000f;
-        p.setStyle(Paint.Style.FILL);p.setTextAlign(Paint.Align.CENTER);p.setTextSize(8.5f/Math.max(.7f,baseScale*zoom));p.setColor(0xFFEAF1F4);
+        p.setStyle(Paint.Style.FILL);
+        p.setTextAlign(Paint.Align.CENTER);
+        p.setTextSize(8.5f/Math.max(.7f,baseScale*zoom));
+        p.setColor(0xFFF0F4EF);
         for(CountryShape c:countries){
             float area=c.bounds.width()*c.bounds.height();
             if(area>=labelThreshold && c.bounds.width()>25 && c.bounds.height()>8){
                 float x=c.bounds.centerX(),y=c.bounds.centerY();
-                p.setShadowLayer(2f,0,1,0xFF00101C);canvas.drawText(c.name,x,y,p);p.clearShadowLayer();
+                p.setShadowLayer(2.2f,0,1.1f,0xFF06131D);
+                canvas.drawText(c.name,x,y,p);
+                p.clearShadowLayer();
             }
         }
-        if(selected!=null){p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(3.2f);p.setColor(0xFFFFD98A);canvas.drawPath(selected.path,p);}
+        if(selected!=null){
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(2.7f);
+            p.setColor(0xFFFFD98A);
+            canvas.drawPath(selected.path,p);
+        }
         canvas.restore();
-        if(countries.isEmpty()){p.setStyle(Paint.Style.FILL);p.setTextSize(15);p.setColor(0xFFFFFFFF);canvas.drawText("WORLD MAP DATA UNAVAILABLE",18,getHeight()/2f,p);}
+
+        // Quiet frame accent and a useful localized empty state.
+        p.setShader(null);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(1f);
+        p.setColor(0x665B8C9B);
+        canvas.drawRect(0.5f,0.5f,getWidth()-0.5f,getHeight()-0.5f,p);
+        if(countries.isEmpty()){
+            p.setStyle(Paint.Style.FILL);
+            p.setTextAlign(Paint.Align.CENTER);
+            p.setTextSize(14);
+            p.setColor(0xFFEAF1F4);
+            canvas.drawText("داده‌های نقشه در دسترس نیست",getWidth()/2f,getHeight()/2f,p);
+        }
     }
 
     @Override public boolean onTouchEvent(MotionEvent e){
