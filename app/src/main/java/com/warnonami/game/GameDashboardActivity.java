@@ -152,10 +152,17 @@ public class GameDashboardActivity extends Activity {
         mapFrame.setPadding(5, 5, 5, 5);
         mapFrame.setBackground(roundRect(0xFF142638, 20, teal));
         PoliticalWorldMapView map = new PoliticalWorldMapView(this,
-                (name, code) -> showMapCountry(name, code));
+                new PoliticalWorldMapView.CountryTapListener() {
+                    @Override public void onCountryTap(String name, String code) {
+                        showMapCountry(name, code);
+                    }
+                    @Override public void onRegionTap(String name, String countryName, String code) {
+                        showMapRegion(name, countryName, code);
+                    }
+                });
         mapFrame.addView(map, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, dp(210)));
-        TextView mapNote = label("نقشهٔ سیاسی آفلاین • لمس کشور برای اطلاعات • کشیدن برای جابه‌جایی • دو انگشت برای بزرگ‌نمایی", 12, muted);
+        TextView mapNote = label("نقشهٔ آفلاین دقیق • بزرگ‌نمایی برای مرز استان‌ها • لمس کشور یا استان برای اطلاعات • کشیدن برای جابه‌جایی", 12, muted);
         mapNote.setPadding(4, 8, 4, 5);
         mapFrame.addView(mapNote);
         LinearLayout.LayoutParams mapParams = fullWidth();
@@ -373,6 +380,15 @@ public class GameDashboardActivity extends Activity {
                 .setMessage("نوبت بعدی آغاز شد.\nتراز مالی این نوبت: "
                         + (net >= 0 ? "+" : "") + net + " دلار.")
                 .setPositiveButton("ادامه", null).show();
+    }
+
+    private void showMapRegion(String name, String countryName, String code) {
+        String details = "استان / منطقه: " + name
+                + (countryName == null || countryName.isEmpty() ? "" : "\nکشور: " + countryName)
+                + (code == null || code.isEmpty() ? "" : "\nشناسهٔ تقسیمات: " + code)
+                + "\n\nاین منطقه روی نقشه انتخاب شد.";
+        new AlertDialog.Builder(this).setTitle("اطلاعات منطقه")
+                .setMessage(details).setPositiveButton("باشه", null).show();
     }
 
     private void showMapCountry(String name, String code) {
