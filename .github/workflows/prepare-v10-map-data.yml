@@ -1,6 +1,11 @@
 name: Prepare V10 Global Map Data
 
 on:
+  push:
+    branches: [ "feature/v10-global-map-foundation" ]
+    paths:
+      - ".github/workflows/prepare-v10-map-data.yml"
+      - "tools/prepare_v10_map_data.py"
   workflow_dispatch:
 
 permissions:
