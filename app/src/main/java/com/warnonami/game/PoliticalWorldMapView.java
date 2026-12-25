@@ -10,10 +10,11 @@ import android.view.MotionEvent;
 import android.view.ScaleGestureDetector;
 import android.view.View;
 import android.widget.Toast;
-import org.json.JSONArray;
-import org.json.JSONObject;
+import android.util.JsonReader;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.util.zip.GZIPInputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -48,26 +49,100 @@ public class PoliticalWorldMapView extends View {
     }
 
     private void loadMap(){
-        try(InputStream in=getContext().getAssets().open("world_countries.geojson");
-            ByteArrayOutputStream out=new ByteArrayOutputStream()){
-            byte[] b=new byte[8192]; int n; while((n=in.read(b))>0)out.write(b,0,n);
-            JSONObject root=new JSONObject(new String(out.toByteArray(),StandardCharsets.UTF_8));
-            JSONArray features=root.getJSONArray("features");
-            for(int i=0;i<features.length();i++){
-                JSONObject f=features.getJSONObject(i), props=f.optJSONObject("properties"), geo=f.optJSONObject("geometry");
-                if(props==null||geo==null)continue;
-                CountryShape c=new CountryShape(); c.name=props.optString("name","Unknown"); c.code=f.optString("id","");
-                c.path=new Path(); c.path.setFillType(Path.FillType.EVEN_ODD);
-                JSONArray coords=geo.optJSONArray("coordinates"); if(coords==null)continue;
-                String type=geo.optString("type");
-                if("Polygon".equals(type))addPolygon(coords,c);
-                else if("MultiPolygon".equals(type)){for(int j=0;j<coords.length();j++)addPolygon(coords.getJSONArray(j),c);}
-                else continue;
-                if(c.bounds.isEmpty())continue;
-                c.hit=new Region(); c.hit.setPath(c.path,new Region(0,0,(int)MAP_W,(int)MAP_H));
-                c.color=palette((c.code.isEmpty()?c.name:c.code).hashCode()); countries.add(c);
+        try(InputStream raw=getContext().getAssets().open("map/countries.geojson.gz");
+            GZIPInputStream gzip=new GZIPInputStream(raw);
+            JsonReader reader=new JsonReader(new InputStreamReader(gzip,StandardCharsets.UTF_8))){
+            reader.beginObject();
+            while(reader.hasNext()){
+                String key=reader.nextName();
+                if("features".equals(key)){
+                    reader.beginArray();
+                    while(reader.hasNext()){
+                        CountryShape c=readCountryFeature(reader);
+                        if(c!=null && !c.bounds.isEmpty()){
+                            c.hit=new Region();
+                            c.hit.setPath(c.path,new Region(0,0,(int)MAP_W,(int)MAP_H));
+                            c.color=palette((c.code.isEmpty()?c.name:c.code).hashCode());
+                            countries.add(c);
+                        }
+                    }
+                    reader.endArray();
+                } else reader.skipValue();
             }
-        }catch(Exception e){Toast.makeText(getContext(),"بارگذاری نقشهٔ آفلاین ناموفق بود",Toast.LENGTH_LONG).show();}
+            reader.endObject();
+        }catch(Exception e){
+            Toast.makeText(getContext(),"بارگذاری نقشهٔ آفلاین ناموفق بود",Toast.LENGTH_LONG).show();
+        }
+        invalidate();
+    }
+
+    private CountryShape readCountryFeature(JsonReader reader)throws Exception{
+        CountryShape c=new CountryShape();
+        c.path=new Path();
+        c.path.setFillType(Path.FillType.EVEN_ODD);
+        reader.beginObject();
+        while(reader.hasNext()){
+            String key=reader.nextName();
+            if("id".equals(key)){
+                c.code=reader.nextString();
+            }else if("properties".equals(key)){
+                reader.beginObject();
+                while(reader.hasNext()){
+                    String property=reader.nextName();
+                    if("name".equals(property)) c.name=reader.nextString();
+                    else if("isoA3".equals(property) && (c.code==null || c.code.isEmpty())) c.code=reader.nextString();
+                    else reader.skipValue();
+                }
+                reader.endObject();
+            }else if("geometry".equals(key)){
+                readCountryGeometry(reader,c);
+            }else reader.skipValue();
+        }
+        reader.endObject();
+        if(c.name==null)c.name="Unknown";
+        if(c.code==null)c.code="";
+        return c;
+    }
+
+    private void readCountryGeometry(JsonReader reader,CountryShape c)throws Exception{
+        String type="";
+        reader.beginObject();
+        while(reader.hasNext()){
+            String key=reader.nextName();
+            if("type".equals(key)) type=reader.nextString();
+            else if("coordinates".equals(key)){
+                if("Polygon".equals(type)) readPolygonCoordinates(reader,c);
+                else if("MultiPolygon".equals(type)){
+                    reader.beginArray();
+                    while(reader.hasNext()) readPolygonCoordinates(reader,c);
+                    reader.endArray();
+                }else reader.skipValue();
+            }else reader.skipValue();
+        }
+        reader.endObject();
+    }
+
+    private void readPolygonCoordinates(JsonReader reader,CountryShape c)throws Exception{
+        reader.beginArray();
+        while(reader.hasNext()){
+            reader.beginArray();
+            boolean first=true;
+            while(reader.hasNext()){
+                reader.beginArray();
+                float lon=(float)reader.nextDouble();
+                float lat=(float)reader.nextDouble();
+                while(reader.hasNext())reader.skipValue();
+                reader.endArray();
+                float x=(lon+180f)/360f*MAP_W;
+                double rad=Math.toRadians(Math.max(-85f,Math.min(85f,lat)));
+                float y=(float)((1d-Math.log(Math.tan(Math.PI/4d+rad/2d))/Math.PI)/2d*MAP_H);
+                if(first){c.path.moveTo(x,y);first=false;}else c.path.lineTo(x,y);
+                c.bounds.union(x,y);
+            }
+            c.path.close();
+            reader.endArray();
+        }
+        reader.endArray();
     }
 
     private void addPolygon(JSONArray rings,CountryShape c)throws Exception{
