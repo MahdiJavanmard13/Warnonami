@@ -60,5 +60,7 @@ jobs:
             echo "No map-data changes to commit."
           else
             git commit -m "data(map): add validated Natural Earth 5.1.1 world map"
+            git fetch origin feature/v10-global-map-foundation
+            git rebase origin/feature/v10-global-map-foundation
             git push origin HEAD:feature/v10-global-map-foundation
           fi
