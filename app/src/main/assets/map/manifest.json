@@ -1,0 +1,35 @@
+{
+  "dataset": "Natural Earth Vector",
+  "version": "5.1.1",
+  "scale": "1:10m",
+  "license": "Public domain; attribution requested by Natural Earth",
+  "sources": {
+    "countries": "https://naturalearth.s3.amazonaws.com/10m_cultural/ne_10m_admin_0_countries.zip",
+    "admin1": "https://naturalearth.s3.amazonaws.com/10m_cultural/ne_10m_admin_1_states_provinces.zip"
+  },
+  "sourceZipSha256": {
+    "countries": "ce1ac7036499a0edd641fbc093cd209a98f96a49d2eca8480aaacad35138a7f6",
+    "admin1": "efc59726337323058f9446210adc96673179cd344e053666ee3d28cb58ba2b05"
+  },
+  "countries": {
+    "features": 258,
+    "gzipSha256": "2a9f7f4a6df129fcb739373c8ccc67f442b46b00ed281cfc1fac30d4ab22ea43",
+    "jsonBytes": 21629302,
+    "gzipBytes": 6580943
+  },
+  "admin1": {
+    "sourceFeatures": 4596,
+    "features": 4596,
+    "unmatchedParentFeatures": 0,
+    "unmatchedSamples": [],
+    "gzipSha256": "7c886472b026b994e63ea9d8113a47a922980fdcce5e323e9ef8f3548aa742a6",
+    "jsonBytes": 51950359,
+    "gzipBytes": 17881741
+  },
+  "validation": {
+    "invalidGeometries": 0,
+    "allIncludedAdmin1HaveCountry": true,
+    "coordinateSystem": "WGS84 longitude/latitude"
+  },
+  "note": "Admin-1 is beta and has incomplete coverage for some small countries."
+}
