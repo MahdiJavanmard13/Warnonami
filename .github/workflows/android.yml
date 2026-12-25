@@ -39,9 +39,12 @@ jobs:
 
       - name: Download and validate the 10 selected WWI flag assets
         run: |
-          python3 -m pip install --disable-pip-version-check requests cairosvg pycountry pillow
+          python3 -m pip install --disable-pip-version-check requests cairosvg pycountry pillow shapely
           python3 tools/download_wikimedia_flags.py
           test "$(find app/src/main/assets/flags -maxdepth 1 -name "*.jpg" | wc -l)" -eq 10
+
+      - name: Build detailed offline world map datasets
+        run: python3 tools/build_world_map_data.py
 
       - name: Build APK
         run: gradle --no-daemon :app:assembleDebug
