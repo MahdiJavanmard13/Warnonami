@@ -27,12 +27,17 @@ def extract_shapefile(archive_bytes):
     return shapefile.Reader(str(folder / pathlib.PurePosixPath(shp_name).name), encoding="utf-8")
 
 def prop(record, key):
+    """Read DBF attributes without depending on field-name capitalization."""
     try:
-        value = record[key]
-        return str(value).strip() if value is not None else ""
-    except (KeyError, TypeError):
+        values = record.as_dict()
+    except AttributeError:
+        values = dict(zip(record.__class__.__mro__[0].__dict__.get("_fields", []), record))
+    wanted = key.casefold()
+    actual_key = next((name for name in values if str(name).casefold() == wanted), None)
+    if actual_key is None:
         return ""
-
+    value = values[actual_key]
+    return str(value).strip() if value is not None else ""
 def feature_geometry(shape):
     geom = shape.__geo_interface__
     if geom.get("type") not in ("Polygon", "MultiPolygon"):
