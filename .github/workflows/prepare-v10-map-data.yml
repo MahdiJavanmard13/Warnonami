@@ -1,4 +1,4 @@
-name: Prepare V10 Global Map Data
+name: Prepare V10 Global Map Data # rerun after DBF field-name fix
 
 on:
   push:
